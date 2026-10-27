@@ -41,15 +41,9 @@ function initDarkMode() {
 // Cache duration: 1 hour (in milliseconds)
 const CACHE_DURATION = 60 * 60 * 1000;
 
-// RSS feed URLs
-const RSS_FEEDS = {
-    ff: 'https://fantasyfutbol.substack.com/feed',
-    tim: 'https://rss.beehiiv.com/feeds/wWbdOQdMnB.xml'
-};
-
-// Use RSS2JSON service as a CORS proxy (free tier: 10,000 requests/day)
-function getRSSUrl(feedUrl) {
-    return `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
+// Feeds are fetched server-side by api/feed.js (keyed by source)
+function getRSSUrl(source) {
+    return `/api/feed?source=${source}`;
 }
 
 // Format date as "Jan 9, 2026"
@@ -113,7 +107,7 @@ function cacheFeed(feedKey, data) {
 }
 
 // Fetch RSS feed
-async function fetchRSSFeed(feedKey, feedUrl) {
+async function fetchRSSFeed(feedKey, source) {
     // Check cache first
     const cached = getCachedFeed(feedKey);
     if (cached) {
@@ -122,7 +116,7 @@ async function fetchRSSFeed(feedKey, feedUrl) {
     }
 
     try {
-        const response = await fetch(getRSSUrl(feedUrl));
+        const response = await fetch(getRSSUrl(source));
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
@@ -148,7 +142,9 @@ function createPostCard(post, skipToWord = null) {
     const title = post.title;
     const link = post.link;
     const pubDate = formatDate(post.pubDate);
-    const description = truncateText(post.description || post.content || '', 150, skipToWord);
+    // Skipping to a word needs the full post body; otherwise the feed's short description reads best
+    const previewSource = skipToWord ? (post.content || post.description) : (post.description || post.content);
+    const description = truncateText(previewSource || '', 150, skipToWord);
 
     return `
         <article class="post-card bg-ivory dark:bg-charcoal border border-charcoal/10 dark:border-ivory/10 rounded-lg p-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
@@ -211,7 +207,7 @@ function displayError(containerId, newsletterName, newsletterUrl) {
 // Load Fantasy Futbol posts
 async function loadFantasyFutbolPosts() {
     try {
-        const data = await fetchRSSFeed('ff-feed', RSS_FEEDS.ff);
+        const data = await fetchRSSFeed('ff-feed', 'ff');
         displayPosts('ff-posts', data.items);
     } catch (error) {
         console.error('Failed to load Fantasy Futbol posts:', error);
@@ -222,7 +218,7 @@ async function loadFantasyFutbolPosts() {
 // Load Today in Menswear posts
 async function loadTodayInMenswearPosts() {
     try {
-        const data = await fetchRSSFeed('tim-feed', RSS_FEEDS.tim);
+        const data = await fetchRSSFeed('tim-feed', 'tim');
         // Skip to after the first occurrence of "Note" in the preview text
         displayPosts('tim-posts', data.items, 'Note');
     } catch (error) {

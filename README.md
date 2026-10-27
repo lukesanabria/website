@@ -17,7 +17,7 @@ A modern, professional personal website showcasing projects, writing, and profes
 - **HTML5**: Semantic elements for better accessibility and SEO
 - **Tailwind CSS**: Utility-first CSS framework via CDN
 - **Vanilla JavaScript**: No frameworks, keeping it simple and performant
-- **RSS2JSON**: For fetching RSS feeds without CORS issues
+- **Vercel Function** (`api/feed.js`): Fetches and parses the RSS feeds server-side
 
 ## Project Structure
 
