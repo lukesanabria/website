@@ -12,6 +12,9 @@
     <link rel="apple-touch-icon" href="/favicon.png">
 
     <!-- Tailwind CSS -->
+    <!-- Before Tailwind so a saved site color applies before first paint -->
+    <script src="theme-color.js"></script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -19,9 +22,9 @@
             theme: {
                 extend: {
                     colors: {
-                        ivory: '#FAFAF9',
-                        charcoal: '#2C2C2C',
-                        'warm-gray': '#8B8B8B',
+                        ivory: 'rgb(var(--ivory) / <alpha-value>)',
+                        charcoal: 'rgb(var(--charcoal) / <alpha-value>)',
+                        'warm-gray': 'rgb(var(--warm-gray) / <alpha-value>)',
                         'ff-green': '#39FF14'
                     },
                     fontFamily: {
@@ -52,6 +55,15 @@
         </div>
         <h1 class="text-lg font-semibold text-center">Places</h1>
         <div class="flex-1 flex justify-end">
+            <div class="flex items-center">
+                <label class="relative p-2 rounded-lg hover:bg-charcoal/5 dark:hover:bg-ivory/5 transition-colors cursor-pointer" aria-label="Pick site color" title="Pick site color">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+                    </svg>
+                    <input id="colorPicker" type="color" value="#2c2c2c" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                </label>
+                <button id="colorReset" class="hidden p-1 text-xs text-warm-gray hover:text-charcoal dark:hover:text-ivory transition-colors" aria-label="Reset site color" title="Reset site color">Reset</button>
+            </div>
             <button id="darkModeToggle" class="p-2 rounded-lg hover:bg-charcoal/5 dark:hover:bg-ivory/5 transition-colors" aria-label="Toggle dark mode">
                 <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>

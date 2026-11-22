@@ -68,7 +68,9 @@ function initMap() {
         const count = clusterAnnotation.memberAnnotations.length;
         clusterAnnotation.title = `${count} places`;
         clusterAnnotation.subtitle = ''; // clear MapKit's default "+N more" subtitle
-        clusterAnnotation.color = '#2C2C2C';
+        // Follow the site color picker (theme-color.js sets --charcoal)
+        const charcoal = getComputedStyle(document.documentElement).getPropertyValue('--charcoal').trim();
+        clusterAnnotation.color = `rgb(${charcoal.split(' ').join(', ')})`;
         clusterAnnotation.glyphText = String(count);
         clusterAnnotation.calloutEnabled = false;
         clusterAnnotation.addEventListener('select', () => {
