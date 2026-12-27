@@ -6,41 +6,6 @@
 const MAPKIT_JWT = 'eyJhbGciOiJFUzI1NiIsImtpZCI6IkcyQlVOUVpaVFoiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiIzODc1TTk0M0I0IiwiaWF0IjoxNzg2ODE0MjU5LCJleHAiOjE4MTAxNDIyNTl9.X8LCYb8rma3lCFOTCs9BCcTHH1tQmdYrcGrSe8cvI1kLXbwwPJknCqqx40FL_eiSvRY2CuuQnWh-i4QUN81oAA'; // expires: 2027-05-12
 
 // ============================================
-// DARK MODE (copied from script.js — this page doesn't load script.js
-// since its DOMContentLoaded handler wires up elements that don't exist here)
-// ============================================
-
-function initDarkMode() {
-    const darkModeToggle = document.getElementById('darkModeToggle');
-    const html = document.documentElement;
-
-    const savedTheme = localStorage.getItem('theme');
-    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-    if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
-        html.classList.add('dark');
-    }
-
-    darkModeToggle.addEventListener('click', () => {
-        html.classList.toggle('dark');
-        const isDark = html.classList.contains('dark');
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
-        if (map) {
-            map.colorScheme = isDark ? mapkit.Map.ColorSchemes.Dark : mapkit.Map.ColorSchemes.Light;
-        }
-    });
-
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-        if (!localStorage.getItem('theme')) {
-            html.classList.toggle('dark', e.matches);
-            if (map) {
-                map.colorScheme = e.matches ? mapkit.Map.ColorSchemes.Dark : mapkit.Map.ColorSchemes.Light;
-            }
-        }
-    });
-}
-
-// ============================================
 // MAP
 // ============================================
 
@@ -48,15 +13,18 @@ let map;
 let allAnnotations = [];
 const activeBuckets = new Set();
 
+// Theme state and controls live in theme-color.js
+function mapColorScheme() {
+    return isDarkTheme() ? mapkit.Map.ColorSchemes.Dark : mapkit.Map.ColorSchemes.Light;
+}
+
 function initMap() {
     mapkit.init({
         authorizationCallback: (done) => done(MAPKIT_JWT)
     });
 
     map = new mapkit.Map('map-container', {
-        colorScheme: document.documentElement.classList.contains('dark')
-            ? mapkit.Map.ColorSchemes.Dark
-            : mapkit.Map.ColorSchemes.Light,
+        colorScheme: mapColorScheme(),
         showsMapTypeControl: false
     });
 
@@ -68,15 +36,16 @@ function initMap() {
         const count = clusterAnnotation.memberAnnotations.length;
         clusterAnnotation.title = `${count} places`;
         clusterAnnotation.subtitle = ''; // clear MapKit's default "+N more" subtitle
-        // Follow the site color picker (theme-color.js sets --charcoal)
-        const charcoal = getComputedStyle(document.documentElement).getPropertyValue('--charcoal').trim();
-        clusterAnnotation.color = `rgb(${charcoal.split(' ').join(', ')})`;
+        clusterAnnotation.color = '#141617'; // display black, in both themes
         clusterAnnotation.glyphText = String(count);
         clusterAnnotation.calloutEnabled = false;
         clusterAnnotation.addEventListener('select', () => {
             map.showItems(clusterAnnotation.memberAnnotations, { animate: true });
         });
+        return clusterAnnotation;
     };
+
+    document.addEventListener('themechange', () => { map.colorScheme = mapColorScheme(); });
 }
 
 const BUCKET_EMOJI = {
@@ -114,7 +83,7 @@ function createPlaceMarkerElement(place) {
 }
 
 async function loadPlaces() {
-    const res = await fetch('places.json');
+    const res = await fetch('/places.json');
     const places = await res.json();
 
     allAnnotations = places.map((place) => {
@@ -138,15 +107,8 @@ async function loadPlaces() {
 }
 
 // ============================================
-// FILTER CHIPS
+// FILTER KEYS
 // ============================================
-
-function chipClasses(active) {
-    const base = 'px-4 py-1.5 rounded-full text-sm border transition-colors cursor-pointer';
-    return active
-        ? `${base} bg-charcoal text-ivory dark:bg-ivory dark:text-charcoal border-charcoal dark:border-ivory`
-        : `${base} border-charcoal/20 dark:border-ivory/20 text-warm-gray hover:text-charcoal dark:hover:text-ivory`;
-}
 
 function applyFilters() {
     // Annotations are added/removed from the map (not just toggled via
@@ -171,15 +133,21 @@ function renderChips(places) {
     const bar = document.getElementById('chip-bar');
     orderedBuckets.forEach((bucket) => {
         const chip = document.createElement('button');
-        chip.textContent = `${bucket} (${counts.get(bucket)})`;
-        chip.className = chipClasses(false);
+        const led = document.createElement('span');
+        led.className = 'led';
+        chip.type = 'button';
+        chip.className = 'key';
+        chip.setAttribute('aria-pressed', 'false');
+        chip.append(led, `${bucket} (${counts.get(bucket)})`);
         chip.addEventListener('click', () => {
             if (activeBuckets.has(bucket)) {
                 activeBuckets.delete(bucket);
             } else {
                 activeBuckets.add(bucket);
             }
-            chip.className = chipClasses(activeBuckets.has(bucket));
+            const active = activeBuckets.has(bucket);
+            chip.setAttribute('aria-pressed', String(active));
+            led.classList.toggle('on', active);
             applyFilters();
         });
         bar.appendChild(chip);
@@ -191,7 +159,6 @@ function renderChips(places) {
 // ============================================
 
 document.addEventListener('DOMContentLoaded', () => {
-    initDarkMode();
     initMap();
     loadPlaces();
 });

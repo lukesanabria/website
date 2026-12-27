@@ -1,78 +1,101 @@
 // ============================================
-// SITE COLOR PICKER
+// THEME: dark mode + site color picker
 // ============================================
-// Loaded synchronously in <head> so a saved color is applied before first
-// paint (no flash of the default palette). The picked color supplies the
-// hue; lightness is fixed per token so text stays readable whatever is chosen.
+// Shared by index.html and places.html. Loaded synchronously in <head> so a
+// saved theme and color apply before first paint (no flash).
+//
+// The picked color does two things: it becomes the accent (LEDs, knob recess,
+// display graphics), and it lightly anodises the metal. Metal and text tokens
+// in style.css have a fixed OKLCH lightness and only take the hue and a capped
+// chroma from here, so text contrast holds whatever is chosen. With nothing
+// saved, none of these properties are set and the metal is neutral grey.
 
+const THEME_KEY = 'theme';
 const THEME_COLOR_KEY = 'themeColor';
+const DEFAULT_ACCENT = '#f26105';
 
-function hexToHsl(hex) {
+const store = {
+    get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+    set(key, value) { try { localStorage.setItem(key, value); } catch {} },
+    remove(key) { try { localStorage.removeItem(key); } catch {} }
+};
+
+function hexToOklch(hex) {
     const n = parseInt(hex.slice(1), 16);
-    const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
-    const max = Math.max(r, g, b), min = Math.min(r, g, b);
-    const l = (max + min) / 2;
-    if (max === min) return [0, 0, l * 100];
-    const d = max - min;
-    const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    let h;
-    if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
-    else if (max === g) h = (b - r) / d + 2;
-    else h = (r - g) / d + 4;
-    return [h * 60, s * 100, l * 100];
-}
-
-// Returns "r g b" so Tailwind's `rgb(var(--x) / <alpha-value>)` keeps working.
-function hslToRgbTriplet(h, s, l) {
-    s /= 100; l /= 100;
-    const k = n => (n + h / 30) % 12;
-    const a = s * Math.min(l, 1 - l);
-    const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))));
-    return `${f(0)} ${f(8)} ${f(4)}`;
+    const [r, g, b] = [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => {
+        v /= 255;
+        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+    const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+    const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+    return [L, Math.hypot(A, B), (Math.atan2(B, A) * 180 / Math.PI + 360) % 360];
 }
 
 function applyThemeColor(hex) {
     const root = document.documentElement.style;
-    if (!hex) {
-        ['--ivory', '--charcoal', '--charcoal-deep', '--warm-gray'].forEach(v => root.removeProperty(v));
+    if (!/^#[0-9a-f]{6}$/i.test(hex || '')) {
+        ['--tint-h', '--tint-c', '--accent', '--accent-lit'].forEach((v) => root.removeProperty(v));
         return;
     }
-    const [h, s] = hexToHsl(hex);
-    root.setProperty('--ivory', hslToRgbTriplet(h, Math.min(s, 70), 95));
-    root.setProperty('--charcoal', hslToRgbTriplet(h, Math.min(s, 40), 17));
-    root.setProperty('--charcoal-deep', hslToRgbTriplet(h, Math.min(s, 40), 10));
-    root.setProperty('--warm-gray', hslToRgbTriplet(h, Math.min(s, 15), 55));
+    const [l, c, h] = hexToOklch(hex);
+    const hue = h.toFixed(1), chroma = c.toFixed(3);
+    root.setProperty('--tint-h', hue);
+    root.setProperty('--tint-c', Math.min(c * 0.3, 0.04).toFixed(4));
+    // On metal the accent may be dark or light; on a black display it must glow.
+    root.setProperty('--accent', `oklch(${Math.min(Math.max(l, 0.35), 0.8).toFixed(3)} ${chroma} ${hue})`);
+    root.setProperty('--accent-lit', `oklch(${Math.min(Math.max(l, 0.74), 0.9).toFixed(3)} ${chroma} ${hue})`);
 }
 
-function getSavedThemeColor() {
-    try { return localStorage.getItem(THEME_COLOR_KEY); } catch { return null; }
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+const isDarkTheme = () => document.documentElement.classList.contains('dark');
+
+function applyTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    document.getElementById('darkModeToggle')?.setAttribute('aria-checked', String(dark));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c0d0d' : '#e9e9e9');
+    document.dispatchEvent(new CustomEvent('themechange'));
 }
 
-applyThemeColor(getSavedThemeColor());
+document.documentElement.classList.add('js');
+const savedTheme = store.get(THEME_KEY);
+applyTheme(savedTheme ? savedTheme === 'dark' : systemDark.matches);
+applyThemeColor(store.get(THEME_COLOR_KEY));
 
-function initColorPicker() {
+function initThemeControls() {
+    const toggle = document.getElementById('darkModeToggle');
+    toggle?.setAttribute('aria-checked', String(isDarkTheme()));
+    toggle?.addEventListener('click', () => {
+        applyTheme(!isDarkTheme());
+        store.set(THEME_KEY, isDarkTheme() ? 'dark' : 'light');
+    });
+    systemDark.addEventListener('change', (e) => {
+        if (!store.get(THEME_KEY)) applyTheme(e.matches);
+    });
+
     const input = document.getElementById('colorPicker');
     const reset = document.getElementById('colorReset');
     if (!input) return;
 
-    const saved = getSavedThemeColor();
-    if (saved) input.value = saved;
-    reset?.classList.toggle('hidden', !saved);
+    const saved = store.get(THEME_COLOR_KEY);
+    input.value = saved || DEFAULT_ACCENT;
+    reset.hidden = !saved;
 
     input.addEventListener('input', () => {
         applyThemeColor(input.value);
-        try { localStorage.setItem(THEME_COLOR_KEY, input.value); } catch {}
-        reset?.classList.remove('hidden');
-        document.dispatchEvent(new CustomEvent('themecolorchange'));
+        store.set(THEME_COLOR_KEY, input.value);
+        reset.hidden = false;
     });
-
-    reset?.addEventListener('click', () => {
+    reset.addEventListener('click', () => {
         applyThemeColor(null);
-        try { localStorage.removeItem(THEME_COLOR_KEY); } catch {}
-        input.value = '#2c2c2c';
-        reset.classList.add('hidden');
-        document.dispatchEvent(new CustomEvent('themecolorchange'));
+        store.remove(THEME_COLOR_KEY);
+        input.value = DEFAULT_ACCENT;
+        reset.hidden = true;
+        input.focus();
     });
 }
 
-document.addEventListener('DOMContentLoaded', initColorPicker);
+document.addEventListener('DOMContentLoaded', initThemeControls);

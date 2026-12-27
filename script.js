@@ -1,396 +1,209 @@
-// ============================================
-// DARK MODE FUNCTIONALITY
-// ============================================
-
-function initDarkMode() {
-    const darkModeToggle = document.getElementById('darkModeToggle');
-    const html = document.documentElement;
-
-    // Check for saved preference or system preference
-    const savedTheme = localStorage.getItem('theme');
-    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-    // Apply initial theme
-    if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
-        html.classList.add('dark');
-    }
-
-    // Toggle dark mode on button click
-    darkModeToggle.addEventListener('click', () => {
-        html.classList.toggle('dark');
-        const isDark = html.classList.contains('dark');
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    });
-
-    // Listen for system theme changes
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-        if (!localStorage.getItem('theme')) {
-            if (e.matches) {
-                html.classList.add('dark');
-            } else {
-                html.classList.remove('dark');
-            }
-        }
-    });
-}
+// Theme and color picker live in theme-color.js, which loads first.
 
 // ============================================
-// RSS FEED FETCHING AND PARSING
+// NEWSLETTER FEEDS
 // ============================================
 
-// Cache duration: 1 hour (in milliseconds)
-const CACHE_DURATION = 60 * 60 * 1000;
+const CACHE_DURATION = 60 * 60 * 1000; // 1 hour
+const PREVIEW_LENGTH = 150;
 
-// Feeds are fetched server-side by api/feed.js (keyed by source)
-function getRSSUrl(source) {
-    return `/api/feed?source=${source}`;
-}
+// Fetched server-side by api/feed.js, keyed by source.
+// `after`: start the preview after this word (skips the "Editor's Note" heading).
+const FEEDS = [
+    { source: 'ff', container: 'ff-posts', name: 'Fantasy Futbol', url: 'https://fantasyfutbol.substack.com/' },
+    { source: 'tim', container: 'tim-posts', name: 'Today in Menswear', url: 'https://www.todayinmenswear.com/', after: 'Note' }
+];
 
-// Format date as "Jan 9, 2026"
-function formatDate(dateString) {
-    const date = new Date(dateString);
-    const options = { year: 'numeric', month: 'short', day: 'numeric' };
-    return date.toLocaleDateString('en-US', options);
-}
-
-// Truncate text to specified length
-function truncateText(text, maxLength, skipToWord = null) {
-    // Remove HTML tags
-    let cleanText = text.replace(/<[^>]*>/g, '');
-
-    // If skipToWord is specified, try to start from after that word
-    if (skipToWord) {
-        const wordIndex = cleanText.toLowerCase().indexOf(skipToWord.toLowerCase());
-        if (wordIndex !== -1) {
-            // Start from after the word and any following spaces
-            const afterWord = cleanText.substring(wordIndex + skipToWord.length).trimStart();
-            cleanText = afterWord;
-        }
-    }
-
-    if (cleanText.length <= maxLength) return cleanText;
-    return cleanText.substring(0, maxLength) + '...';
-}
-
-// Get cached feed or null if expired
-function getCachedFeed(feedKey) {
+function getCachedFeed(source) {
     try {
-        const cached = sessionStorage.getItem(feedKey);
-        if (!cached) return null;
-
-        const { data, timestamp } = JSON.parse(cached);
-        const now = Date.now();
-
-        if (now - timestamp > CACHE_DURATION) {
-            sessionStorage.removeItem(feedKey);
-            return null;
-        }
-
-        return data;
-    } catch (error) {
-        console.error('Error reading cache:', error);
+        const { data, timestamp } = JSON.parse(sessionStorage.getItem(`${source}-feed`));
+        return Date.now() - timestamp < CACHE_DURATION ? data : null;
+    } catch {
         return null;
     }
 }
 
-// Cache feed data
-function cacheFeed(feedKey, data) {
-    try {
-        const cacheData = {
-            data,
-            timestamp: Date.now()
-        };
-        sessionStorage.setItem(feedKey, JSON.stringify(cacheData));
-    } catch (error) {
-        console.error('Error writing cache:', error);
-    }
-}
+async function fetchFeed(source) {
+    const cached = getCachedFeed(source);
+    if (cached) return cached;
 
-// Fetch RSS feed
-async function fetchRSSFeed(feedKey, source) {
-    // Check cache first
-    const cached = getCachedFeed(feedKey);
-    if (cached) {
-        console.log(`Using cached data for ${feedKey}`);
-        return cached;
-    }
+    const response = await fetch(`/api/feed?source=${source}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (data.status !== 'ok') throw new Error('Feed returned an error status');
 
     try {
-        const response = await fetch(getRSSUrl(source));
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
+        sessionStorage.setItem(`${source}-feed`, JSON.stringify({ data, timestamp: Date.now() }));
+    } catch {}
+    return data;
+}
 
-        const data = await response.json();
+// Plain text from feed HTML. Block boundaries become spaces so words from
+// neighbouring paragraphs don't run together; inline tags don't add any.
+function htmlToText(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('style, script').forEach((el) => el.remove());
+    doc.querySelectorAll('p, div, h1, h2, h3, h4, h5, h6, li, ul, ol, br, hr, figure, blockquote, table, tr, td, th')
+        .forEach((el) => { el.before(' '); el.after(' '); });
+    return doc.body.textContent.replace(/\s+/g, ' ').trim();
+}
 
-        if (data.status !== 'ok') {
-            throw new Error('RSS feed returned error status');
-        }
-
-        // Cache the successful response
-        cacheFeed(feedKey, data);
-
-        return data;
-    } catch (error) {
-        console.error(`Error fetching ${feedKey} feed:`, error);
-        throw error;
+function previewText(post, after) {
+    // Skipping to a word needs the full body; otherwise the short description reads best
+    let text = htmlToText((after ? post.content || post.description : post.description || post.content) || '');
+    if (after) {
+        const index = text.toLowerCase().indexOf(after.toLowerCase());
+        if (index !== -1) text = text.slice(index + after.length).trim();
     }
+    if (text.length <= PREVIEW_LENGTH) return text;
+    // Cut at the last whole word
+    const cut = text.slice(0, PREVIEW_LENGTH + 1);
+    return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 1)).replace(/[\s,.;:–—-]+$/, '')}…`;
 }
 
-// Create post card HTML
-function createPostCard(post, skipToWord = null) {
-    const title = post.title;
-    const link = post.link;
-    const pubDate = formatDate(post.pubDate);
-    // Skipping to a word needs the full post body; otherwise the feed's short description reads best
-    const previewSource = skipToWord ? (post.content || post.description) : (post.description || post.content);
-    const description = truncateText(previewSource || '', 150, skipToWord);
-
-    return `
-        <article class="post-card bg-ivory dark:bg-charcoal border border-charcoal/10 dark:border-ivory/10 rounded-lg p-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-            <h4 class="font-semibold text-lg mb-2 leading-tight">
-                <a href="${link}" target="_blank" rel="noopener noreferrer" class="hover:opacity-70 transition-opacity">
-                    ${title}
-                </a>
-            </h4>
-            <time class="text-sm text-warm-gray mb-3 block">${pubDate}</time>
-            <p class="text-sm text-warm-gray mb-4 leading-relaxed">${description}</p>
-            <a href="${link}" target="_blank" rel="noopener noreferrer" class="text-sm font-medium inline-flex items-center gap-1 hover:opacity-70 transition-opacity text-charcoal dark:text-ivory">
-                Read More →
-            </a>
-        </article>
-    `;
+function element(tag, props = {}, ...children) {
+    const el = Object.assign(document.createElement(tag), props);
+    el.append(...children);
+    return el;
 }
 
-// Display posts in the container
-function displayPosts(containerId, posts, skipToWord = null) {
-    const container = document.getElementById(containerId);
-
-    if (!posts || posts.length === 0) {
-        container.innerHTML = `
-            <div class="col-span-full text-center text-warm-gray">
-                No posts available at the moment.
-            </div>
-        `;
-        return;
-    }
-
-    // Take only the first 3 posts
-    const recentPosts = posts.slice(0, 3);
-
-    // Create HTML for each post
-    const postsHTML = recentPosts.map(post => createPostCard(post, skipToWord)).join('');
-
-    // Fade in animation
-    container.style.opacity = '0';
-    container.innerHTML = postsHTML;
-
-    setTimeout(() => {
-        container.style.transition = 'opacity 0.5s ease-in';
-        container.style.opacity = '1';
-    }, 50);
+function postCard(post, after) {
+    const date = new Date(post.pubDate)
+        .toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    const more = element('span', { textContent: 'Read More →' });
+    more.setAttribute('aria-hidden', 'true'); // the title is the link, stretched over the card
+    return element('article', { className: 'post' },
+        element('p', { className: 'post-meta' }, element('time', { textContent: date }), more),
+        element('h4', {}, element('a', {
+            href: /^https?:/.test(post.link) ? post.link : '#writing',
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            textContent: htmlToText(post.title)
+        })),
+        element('p', { textContent: previewText(post, after) })
+    );
 }
 
-// Display error message
-function displayError(containerId, newsletterName, newsletterUrl) {
-    const container = document.getElementById(containerId);
-    container.innerHTML = `
-        <div class="col-span-full text-center text-warm-gray">
-            Unable to load posts.
-            <a href="${newsletterUrl}" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-70 transition-opacity">
-                Visit ${newsletterName} directly
-            </a>
-        </div>
-    `;
-}
-
-// Load Fantasy Futbol posts
-async function loadFantasyFutbolPosts() {
+async function loadFeed({ source, container, name, url, after }) {
+    const box = document.getElementById(container);
     try {
-        const data = await fetchRSSFeed('ff-feed', 'ff');
-        displayPosts('ff-posts', data.items);
+        const { items } = await fetchFeed(source);
+        box.replaceChildren(...items.slice(0, 3).map((post) => postCard(post, after)));
     } catch (error) {
-        console.error('Failed to load Fantasy Futbol posts:', error);
-        displayError('ff-posts', 'Fantasy Futbol', 'https://fantasyfutbol.substack.com/');
+        console.error(`Failed to load ${name} posts:`, error);
+        box.replaceChildren(element('p', { className: 'posts-note' }, 'Unable to load posts. ',
+            element('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: `Visit ${name} directly` })));
     }
-}
-
-// Load Today in Menswear posts
-async function loadTodayInMenswearPosts() {
-    try {
-        const data = await fetchRSSFeed('tim-feed', 'tim');
-        // Skip to after the first occurrence of "Note" in the preview text
-        displayPosts('tim-posts', data.items, 'Note');
-    } catch (error) {
-        console.error('Failed to load Today in Menswear posts:', error);
-        displayError('tim-posts', 'Today in Menswear', 'https://www.todayinmenswear.com/');
-    }
-}
-
-// Load all RSS feeds
-function loadAllFeeds() {
-    loadFantasyFutbolPosts();
-    loadTodayInMenswearPosts();
 }
 
 // ============================================
-// SCROLL ANIMATIONS
+// MENU KEY (small screens)
 // ============================================
 
-function initScrollAnimations() {
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
+function initMenu() {
+    const toggle = document.getElementById('menuToggle');
+    const menu = document.getElementById('menu');
+    // Closed menus are display: none, so their links can't take focus
+    const setOpen = (open) => {
+        menu.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', String(open));
     };
 
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('fade-in-visible');
-            }
-        });
-    }, observerOptions);
-
-    // Observe all elements with fade-in class
-    document.querySelectorAll('.fade-in').forEach(el => {
-        observer.observe(el);
-    });
-}
-
-// ============================================
-// MOBILE MENU FUNCTIONALITY
-// ============================================
-
-let mobileMenuOpen = false;
-
-function closeMobileMenu() {
-    const mobileMenu = document.getElementById('mobileMenu');
-    const hamburgerIcon = document.getElementById('hamburgerIcon');
-    const closeIcon = document.getElementById('closeIcon');
-
-    mobileMenuOpen = false;
-    mobileMenu.style.maxHeight = '0';
-    hamburgerIcon.classList.remove('hidden');
-    closeIcon.classList.add('hidden');
-}
-
-function initMobileMenu() {
-    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
-    const mobileMenu = document.getElementById('mobileMenu');
-    const hamburgerIcon = document.getElementById('hamburgerIcon');
-    const closeIcon = document.getElementById('closeIcon');
-    const mobileMenuLinks = document.querySelectorAll('.mobile-menu-link');
-
-    // Toggle menu on button click
-    mobileMenuToggle.addEventListener('click', () => {
-        mobileMenuOpen = !mobileMenuOpen;
-
-        if (mobileMenuOpen) {
-            mobileMenu.style.maxHeight = mobileMenu.scrollHeight + 'px';
-            hamburgerIcon.classList.add('hidden');
-            closeIcon.classList.remove('hidden');
-        } else {
-            closeMobileMenu();
+    toggle.addEventListener('click', () => setOpen(!menu.classList.contains('open')));
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && menu.classList.contains('open')) {
+            setOpen(false);
+            toggle.focus();
         }
     });
+}
 
-    // Close menu when a link is clicked (navigation handled by smooth scroll)
-    mobileMenuLinks.forEach(link => {
-        link.addEventListener('click', (e) => {
-            // Don't close immediately - let smooth scroll check the state first
-            // This prevents a race condition
-            setTimeout(() => {
-                closeMobileMenu();
-            }, 10);
+// ============================================
+// SECTION POSITION: nav key, disc and fader
+// ============================================
+
+function initPosition() {
+    const root = document.documentElement;
+    const disc = document.querySelector('.disc-face');
+    const dialLinks = [...document.querySelectorAll('.dial-links a')];
+    const links = [...document.querySelectorAll('.bar-menu a'), ...dialLinks];
+    const sections = dialLinks.map((a) => document.querySelector(a.hash));
+    let current = null;
+
+    const turnTo = (index) => disc.style.setProperty('--turn', `${index < 0 ? -90 : dialLinks[index].dataset.angle}deg`);
+
+    function update() {
+        const max = root.scrollHeight - innerHeight;
+        root.style.setProperty('--scroll', max > 0 ? Math.min(scrollY / max, 1).toFixed(4) : 0);
+
+        let index = sections.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * 0.4);
+        if (max > 0 && scrollY >= max - 2) index = sections.length - 1;
+        if (index === current) return;
+        current = index;
+        links.forEach((a) => {
+            if (index >= 0 && a.hash === `#${sections[index].id}`) a.setAttribute('aria-current', 'true');
+            else a.removeAttribute('aria-current');
         });
-    });
-}
-
-// ============================================
-// SMOOTH SCROLL FOR NAVIGATION
-// ============================================
-
-function initSmoothScroll() {
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const targetId = this.getAttribute('href');
-            if (targetId === '#') return;
-
-            const targetElement = document.querySelector(targetId);
-            if (targetElement) {
-                // If mobile menu is open, wait for it to close before scrolling
-                const delay = mobileMenuOpen ? 350 : 0; // Match CSS transition duration (300ms) + buffer
-
-                setTimeout(() => {
-                    // Get the fixed nav height - the collapsed navbar with padding is around 68-72px
-                    // We'll calculate it from the first child div which contains just the top bar
-                    const navContainer = document.querySelector('nav .max-w-6xl > div:first-child');
-                    const navHeight = navContainer ? navContainer.offsetHeight : 68;
-
-                    // Position the section header at the top of the viewport, just below the nav
-                    const targetPosition = targetElement.offsetTop - navHeight;
-
-                    window.scrollTo({
-                        top: targetPosition,
-                        behavior: 'smooth'
-                    });
-                }, delay);
-            }
-        });
-    });
-}
-
-// ============================================
-// NAVIGATION BACKGROUND ON SCROLL
-// ============================================
-
-function initNavScroll() {
-    const nav = document.querySelector('nav');
-    let lastScroll = 0;
-
-    window.addEventListener('scroll', () => {
-        const currentScroll = window.pageYOffset;
-
-        if (currentScroll > 100) {
-            nav.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.05)';
-        } else {
-            nav.style.boxShadow = 'none';
-        }
-
-        lastScroll = currentScroll;
-    });
-}
-
-// ============================================
-// INITIALIZE ALL FUNCTIONALITY
-// ============================================
-
-// Wait for DOM to be fully loaded
-document.addEventListener('DOMContentLoaded', () => {
-    console.log('Initializing Luke Sanabria website...');
-
-    // Initialize features
-    initDarkMode();
-    initMobileMenu();
-    initSmoothScroll();
-    initScrollAnimations();
-    initNavScroll();
-
-    // Load RSS feeds
-    loadAllFeeds();
-
-    console.log('Website initialized successfully!');
-});
-
-// Handle page visibility changes (reload feeds when user returns to tab)
-document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-        // Check if cache is expired and reload if necessary
-        const ffCached = getCachedFeed('ff-feed');
-        const timCached = getCachedFeed('tim-feed');
-
-        if (!ffCached) loadFantasyFutbolPosts();
-        if (!timCached) loadTodayInMenswearPosts();
+        turnTo(index);
     }
+
+    let queued = false;
+    const queue = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; update(); });
+    };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    update();
+
+    dialLinks.forEach((a, i) => {
+        ['pointerenter', 'focus'].forEach((type) => a.addEventListener(type, () => turnTo(i)));
+        ['pointerleave', 'blur'].forEach((type) => a.addEventListener(type, () => turnTo(current)));
+    });
+}
+
+// ============================================
+// HERO DISPLAYS: New York time
+// ============================================
+
+function initClock() {
+    const day = document.getElementById('lcdDay');
+    const time = document.getElementById('lcdTime');
+    const bar = document.getElementById('lcdBar');
+    const sun = document.querySelector('.sun');
+    const arc = document.querySelector('.arc');
+    const format = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    });
+    bar.append(...Array.from({ length: 12 }, () => document.createElement('i')));
+
+    function tick() {
+        const parts = Object.fromEntries(format.formatToParts(new Date()).map((p) => [p.type, p.value]));
+        const hours = Number(parts.hour) + Number(parts.minute) / 60;
+        day.textContent = parts.weekday;
+        time.textContent = `${parts.hour}:${parts.minute}`;
+        [...bar.children].forEach((el, i) => el.classList.toggle('on', i * 2 < hours));
+        // The lamp crosses the skyline once by day and once by night
+        const point = arc.getPointAtLength(arc.getTotalLength() * (((hours + 18) % 12) / 12));
+        sun.setAttribute('cx', point.x);
+        sun.setAttribute('cy', point.y);
+    }
+    tick();
+    setInterval(tick, 10000);
+}
+
+// ============================================
+// INIT
+// ============================================
+
+initMenu();
+initPosition();
+initClock();
+FEEDS.forEach(loadFeed);
+
+// Refresh expired feeds when the visitor comes back to the tab
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) FEEDS.filter((f) => !getCachedFeed(f.source)).forEach(loadFeed);
 });

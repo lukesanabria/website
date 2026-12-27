@@ -4,8 +4,9 @@ A modern, professional personal website showcasing projects, writing, and profes
 
 ## Features
 
-- **Modern Design**: Clean, minimalist aesthetic with subtle luxury fashion influence
-- **Dark Mode**: System preference detection with manual toggle
+- **Hardware Design**: Reads as machined grey aluminium: modules, flush keys, small displays, a turning disc
+- **Dark Mode**: Black version of the same hardware; system preference detection with manual toggle
+- **Color Picker**: Sets the accent and lightly tints the metal; text contrast stays fixed
 - **RSS Integration**: Automatically fetches and displays latest posts from Fantasy Futbol and Today in Menswear
 - **Responsive**: Mobile-first design that works beautifully on all devices
 - **Performance Optimized**: Fast Time to Interactive (< 2 seconds)
@@ -15,7 +16,8 @@ A modern, professional personal website showcasing projects, writing, and profes
 ## Tech Stack
 
 - **HTML5**: Semantic elements for better accessibility and SEO
-- **Tailwind CSS**: Utility-first CSS framework via CDN
+- **CSS**: One hand-written stylesheet, no build step
+- **Geist and Geist Pixel**: Self-hosted fonts, SIL Open Font License
 - **Vanilla JavaScript**: No frameworks, keeping it simple and performant
 - **Vercel Function** (`api/feed.js`): Fetches and parses the RSS feeds server-side
 
@@ -23,10 +25,15 @@ A modern, professional personal website showcasing projects, writing, and profes
 
 ```
 lukesanabria-website/
-├── index.html          # Main HTML file
-├── style.css           # Custom CSS beyond Tailwind
-├── script.js           # JavaScript for RSS, dark mode, animations
-├── README.md           # This file
+├── index.html          # Home page
+├── places.html/.js     # Places map
+├── style.css           # All styles; tokens at the top
+├── theme-color.js      # Dark mode and color picker (loads first, both pages)
+├── script.js           # Feeds, menu, section position, clock
+├── api/feed.js         # Vercel function for the newsletter feeds
+├── assets/             # Fonts and metal grain texture
+├── og-image.jpg, favicon.*, icon-*.png, apple-touch-icon.png, site.webmanifest
+├── robots.txt, sitemap.xml
 └── .gitignore          # Git ignore rules
 ```
 
@@ -72,11 +79,8 @@ node scripts/generate-mapkit-token.js <path-to-AuthKey.p8> <KEY_ID> <TEAM_ID>
 
 2. **Open in browser**
    ```bash
-   # Using Python's built-in server
-   python -m http.server 8000
-
-   # Or using Node.js
-   npx serve
+   # Static files only: the newsletter feeds need `vercel dev`
+   npx serve -l 8000
    ```
 
 3. **Visit** `http://localhost:8000` in your browser
@@ -130,9 +134,6 @@ node scripts/generate-mapkit-token.js <path-to-AuthKey.p8> <KEY_ID> <TEAM_ID>
 ## Environment Variables
 
 The deployed site itself needs no environment variables or API keys — all external services are accessed via public APIs:
-- RSS2JSON (free tier: 10,000 requests/day)
-- Google Fonts
-- Tailwind CSS CDN
 - Apple MapKit JS (auth token is embedded in `places.js`, domain-restricted rather than secret — see "Places" above)
 
 The Notion sync script (`scripts/sync-places.js`) is run locally, not deployed, and needs `NOTION_API_KEY` in a gitignored `.env` file (see `.env.example`).
@@ -154,11 +155,9 @@ The site implements sessionStorage caching for RSS feeds:
 
 ## Performance Optimizations
 
-- Lazy loading for below-the-fold content
 - RSS feed caching with sessionStorage
 - Minimal external dependencies
 - Optimized animations with CSS transforms
-- Preconnect to external resources (Google Fonts)
 
 ## Accessibility Features
 
@@ -180,7 +179,6 @@ The site implements sessionStorage caching for RSS feeds:
 
 ## Future Enhancements
 
-- [ ] Add favicon and apple-touch-icon images
 - [ ] Implement contact form with Formspree integration
 - [ ] Add blog section for personal writing
 - [ ] Implement image optimization (WebP)
@@ -200,4 +198,4 @@ The site implements sessionStorage caching for RSS feeds:
 
 ---
 
-Built with ❤️ using HTML, Tailwind CSS, and Vanilla JavaScript.
+Built with ❤️ using HTML, CSS, and Vanilla JavaScript.
