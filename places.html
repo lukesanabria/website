@@ -11,37 +11,39 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#e9e9e9">
+    <meta name="theme-color" content="#cbcbcb">
     <meta name="color-scheme" content="light">
 
     <!-- Before the stylesheet so a saved theme and color apply before first paint -->
     <script src="/theme-color.js"></script>
     <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/grain.png" as="image">
+    <link rel="preload" href="/assets/patina.webp" as="image">
     <link rel="stylesheet" href="/style.css">
 </head>
 <body class="places">
 
-    <header class="bar unit">
-        <a href="/" class="cap">← Back to Home</a>
-        <h1>Places</h1>
-                <div class="controls">
-                    <label class="knob" title="Pick site color">
-                        <input id="colorPicker" type="color" value="#f26105" aria-label="Pick site color">
-                        <span class="knob-face" aria-hidden="true"></span>
-                    </label>
-                    <button id="colorReset" class="reset" type="button" aria-label="Reset site color" hidden>Reset</button>
-                    <button id="darkModeToggle" class="switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span aria-hidden="true"></span></button>
-                </div>
+    <header class="top">
+        <div class="wrap">
+            <a class="key" href="/">← Back to Home</a>
+            <h1>Places</h1>
+            <div class="controls">
+                <label class="swatch" title="Pick site color">
+                    <input id="colorPicker" type="color" value="#f26105" aria-label="Pick site color">
+                    <i aria-hidden="true"></i><span aria-hidden="true">Color</span>
+                </label>
+                <button id="colorReset" type="button" aria-label="Reset site color" hidden>Reset</button>
+                <button id="darkModeToggle" class="toggle" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span aria-hidden="true">Dark</span><i aria-hidden="true"></i></button>
+            </div>
+        </div>
     </header>
 
-    <main class="unit map-unit">
-        <!-- Keys are added by places.js -->
-        <div id="chip-bar" class="well keys" role="group" aria-label="Filter places"></div>
+    <!-- Keys are added by places.js -->
+    <div id="chip-bar" class="wrap keys" role="group" aria-label="Filter places"></div>
 
-        <!-- flex-1 + min-h-0 (see style.css) instead of a hardcoded 100vh offset: the
-             key row wraps on narrow screens, and mobile 100vh overflows the viewport. -->
-        <div id="map-container"></div>
-    </main>
+    <!-- Fills what is left of the viewport (see .places in style.css): the key row
+         wraps on narrow screens, and mobile 100vh overflows the visible area. -->
+    <div id="map-container"></div>
 
     <!-- `defer` (not `async`): places.js calls mapkit.init(), so the MapKit
          bundle must have executed first. Deferred scripts run in document

@@ -7,8 +7,8 @@
 // Grey is the default for everyone: the device's own dark setting is ignored on
 // purpose, and only a choice saved with the switch shows the black version.
 //
-// The picked color does two things: it becomes the accent (LEDs, knob recess,
-// display graphics), and it lightly anodises the metal. Metal and text tokens
+// The picked color does two things: it becomes the accent, and it lightly
+// tints the metal finish. Surface and text tokens
 // in style.css have a fixed OKLCH lightness and only take the hue and a capped
 // chroma from here, so text contrast holds whatever is chosen. With nothing
 // saved, none of these properties are set and the metal is neutral grey.
@@ -41,16 +41,14 @@ function hexToOklch(hex) {
 function applyThemeColor(hex) {
     const root = document.documentElement.style;
     if (!/^#[0-9a-f]{6}$/i.test(hex || '')) {
-        ['--tint-h', '--tint-c', '--accent', '--accent-lit'].forEach((v) => root.removeProperty(v));
+        ['--tint-h', '--tint-c', '--accent'].forEach((v) => root.removeProperty(v));
         return;
     }
     const [l, c, h] = hexToOklch(hex);
     const hue = h.toFixed(1), chroma = c.toFixed(3);
     root.setProperty('--tint-h', hue);
-    root.setProperty('--tint-c', Math.min(c * 0.3, 0.04).toFixed(4));
-    // On metal the accent may be dark or light; on a black display it must glow.
-    root.setProperty('--accent', `oklch(${Math.min(Math.max(l, 0.35), 0.8).toFixed(3)} ${chroma} ${hue})`);
-    root.setProperty('--accent-lit', `oklch(${Math.min(Math.max(l, 0.74), 0.9).toFixed(3)} ${chroma} ${hue})`);
+    root.setProperty('--tint-c', Math.min(c * 0.18, 0.024).toFixed(4));
+    root.setProperty('--accent', `oklch(${Math.min(Math.max(l, 0.4), 0.85).toFixed(3)} ${chroma} ${hue})`);
 }
 
 const isDarkTheme = () => document.documentElement.classList.contains('dark');
@@ -58,7 +56,7 @@ const isDarkTheme = () => document.documentElement.classList.contains('dark');
 function applyTheme(dark) {
     document.documentElement.classList.toggle('dark', dark);
     document.getElementById('darkModeToggle')?.setAttribute('aria-checked', String(dark));
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c0d0d' : '#e9e9e9');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1e1f20' : '#cbcbcb');
     // Colors the blank canvas shown before the stylesheet arrives
     document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', dark ? 'dark' : 'light');
     document.dispatchEvent(new CustomEvent('themechange'));

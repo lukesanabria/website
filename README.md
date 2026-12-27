@@ -4,9 +4,9 @@ A modern, professional personal website showcasing projects, writing, and profes
 
 ## Features
 
-- **Hardware Design**: Reads as machined grey aluminium: modules, flush keys, small displays, a turning disc
-- **Dark Mode**: Black version of the same hardware, only when chosen with the switch; grey is the default on every device
-- **Color Picker**: Sets the accent and lightly tints the metal; text contrast stays fixed
+- **Design**: One continuous matte aluminium surface, light lowercase type, line drawings, low keys, rare orange
+- **Dark Mode**: Black version of the same finish, only when chosen with the switch; grey is the default on every device
+- **Color Picker**: Sets the accent and lightly tints the finish; text contrast stays fixed
 - **RSS Integration**: Automatically fetches and displays latest posts from Fantasy Futbol and Today in Menswear
 - **Responsive**: Mobile-first design that works beautifully on all devices
 - **Performance Optimized**: Fast Time to Interactive (< 2 seconds)
@@ -17,7 +17,7 @@ A modern, professional personal website showcasing projects, writing, and profes
 
 - **HTML5**: Semantic elements for better accessibility and SEO
 - **CSS**: One hand-written stylesheet, no build step
-- **Geist and Geist Pixel**: Self-hosted fonts, SIL Open Font License
+- **Geist**: Self-hosted font, SIL Open Font License
 - **Vanilla JavaScript**: No frameworks, keeping it simple and performant
 - **Vercel Function** (`api/feed.js`): Fetches and parses the RSS feeds server-side
 
@@ -29,9 +29,9 @@ lukesanabria-website/
 ├── places.html/.js     # Places map
 ├── style.css           # All styles; tokens at the top
 ├── theme-color.js      # Dark mode and color picker (loads first, both pages)
-├── script.js           # Feeds, menu, section position, clock
+├── script.js           # Feeds, menu, current section, skyline sun
 ├── api/feed.js         # Vercel function for the newsletter feeds
-├── assets/             # Fonts and metal grain texture
+├── assets/             # Font, metal grain and patina textures
 ├── og-image.jpg, favicon.*, icon-*.png, apple-touch-icon.png, site.webmanifest
 ├── robots.txt, sitemap.xml
 └── .gitignore          # Git ignore rules

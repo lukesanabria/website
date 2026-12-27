@@ -70,17 +70,18 @@ function element(tag, props = {}, ...children) {
 function postCard(post, after) {
     const date = new Date(post.pubDate)
         .toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-    const more = element('span', { textContent: 'Read More →' });
-    more.setAttribute('aria-hidden', 'true'); // the title is the link, stretched over the card
+    const more = element('p', { className: 'more', textContent: 'Read More →' });
+    more.setAttribute('aria-hidden', 'true'); // the title is the link, stretched over the post
     return element('article', { className: 'post' },
-        element('p', { className: 'post-meta' }, element('time', { textContent: date }), more),
+        element('time', { textContent: date }),
         element('h4', {}, element('a', {
             href: /^https?:/.test(post.link) ? post.link : '#writing',
             target: '_blank',
             rel: 'noopener noreferrer',
             textContent: htmlToText(post.title)
         })),
-        element('p', { textContent: previewText(post, after) })
+        element('p', { textContent: previewText(post, after) }),
+        more
     );
 }
 
@@ -91,13 +92,13 @@ async function loadFeed({ source, container, name, url, after }) {
         box.replaceChildren(...items.slice(0, 3).map((post) => postCard(post, after)));
     } catch (error) {
         console.error(`Failed to load ${name} posts:`, error);
-        box.replaceChildren(element('p', { className: 'posts-note' }, 'Unable to load posts. ',
+        box.replaceChildren(element('p', { className: 'note' }, 'Unable to load posts. ',
             element('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: `Visit ${name} directly` })));
     }
 }
 
 // ============================================
-// MENU KEY (small screens)
+// MENU (small screens)
 // ============================================
 
 function initMenu() {
@@ -120,32 +121,25 @@ function initMenu() {
 }
 
 // ============================================
-// SECTION POSITION: nav key, disc and fader
+// HEADER: current section, name once the headline has gone
 // ============================================
 
-function initPosition() {
-    const root = document.documentElement;
-    const disc = document.querySelector('.disc-face');
-    const dialLinks = [...document.querySelectorAll('.dial-links a')];
-    const links = [...document.querySelectorAll('.bar-menu a'), ...dialLinks];
-    const sections = dialLinks.map((a) => document.querySelector(a.hash));
-    let current = null;
-
-    const turnTo = (index) => disc.style.setProperty('--turn', `${index < 0 ? -90 : dialLinks[index].dataset.angle}deg`);
+function initHeader() {
+    const top = document.querySelector('.top');
+    const title = document.querySelector('h1');
+    const links = [...document.querySelectorAll('.links a')];
+    const sections = links.map((a) => document.querySelector(a.hash));
 
     function update() {
-        const max = root.scrollHeight - innerHeight;
-        root.style.setProperty('--scroll', max > 0 ? Math.min(scrollY / max, 1).toFixed(4) : 0);
+        top.classList.toggle('moved', scrollY > 8);
+        top.classList.toggle('named', title.getBoundingClientRect().bottom < top.offsetHeight);
 
-        let index = sections.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * 0.4);
-        if (max > 0 && scrollY >= max - 2) index = sections.length - 1;
-        if (index === current) return;
-        current = index;
-        links.forEach((a) => {
-            if (index >= 0 && a.hash === `#${sections[index].id}`) a.setAttribute('aria-current', 'true');
+        let current = sections.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * 0.4);
+        if (scrollY > 0 && scrollY >= document.documentElement.scrollHeight - innerHeight - 2) current = sections.length - 1;
+        links.forEach((a, i) => {
+            if (i === current) a.setAttribute('aria-current', 'true');
             else a.removeAttribute('aria-current');
         });
-        turnTo(index);
     }
 
     let queued = false;
@@ -157,41 +151,44 @@ function initPosition() {
     addEventListener('scroll', queue, { passive: true });
     addEventListener('resize', queue);
     update();
-
-    dialLinks.forEach((a, i) => {
-        ['pointerenter', 'focus'].forEach((type) => a.addEventListener(type, () => turnTo(i)));
-        ['pointerleave', 'blur'].forEach((type) => a.addEventListener(type, () => turnTo(current)));
-    });
 }
 
 // ============================================
-// HERO DISPLAYS: New York time
+// SKYLINE: the sun follows New York time
 // ============================================
 
-function initClock() {
-    const day = document.getElementById('lcdDay');
-    const time = document.getElementById('lcdTime');
-    const bar = document.getElementById('lcdBar');
-    const sun = document.querySelector('.sun');
+function initSun() {
+    const svg = document.querySelector('.skyline');
+    const sun = svg.querySelector('.sun');
     const arc = document.querySelector('.arc');
     const format = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+        timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
     });
-    bar.append(...Array.from({ length: 12 }, () => document.createElement('i')));
 
-    function tick() {
-        const parts = Object.fromEntries(format.formatToParts(new Date()).map((p) => [p.type, p.value]));
-        const hours = Number(parts.hour) + Number(parts.minute) / 60;
-        day.textContent = parts.weekday;
-        time.textContent = `${parts.hour}:${parts.minute}`;
-        [...bar.children].forEach((el, i) => el.classList.toggle('on', i * 2 < hours));
-        // The lamp crosses the skyline once by day and once by night
-        const point = arc.getPointAtLength(arc.getTotalLength() * (((hours + 18) % 12) / 12));
+    function place() {
+        const parts = Object.fromEntries(format.formatToParts(new Date()).map((p) => [p.type, Number(p.value)]));
+        const hours = parts.hour + parts.minute / 60;
+        // Crosses once by day and once by night, 6 to 6
+        const progress = ((hours + 18) % 12) / 12;
+
+        // Small screens crop the drawing; keep the sun inside what is visible
+        const { width, height } = svg.viewBox.baseVal;
+        const scale = Math.max(svg.clientWidth / width, svg.clientHeight / height);
+        const visible = svg.clientWidth / scale - 40;
+        const x = (width - visible) / 2 + visible * progress;
+
+        let from = 0, to = arc.getTotalLength(), point;
+        for (let i = 0; i < 12; i++) {
+            const mid = (from + to) / 2;
+            point = arc.getPointAtLength(mid);
+            if (point.x < x) from = mid; else to = mid;
+        }
         sun.setAttribute('cx', point.x);
         sun.setAttribute('cy', point.y);
     }
-    tick();
-    setInterval(tick, 10000);
+    place();
+    setInterval(place, 60000);
+    addEventListener('resize', place);
 }
 
 // ============================================
@@ -199,8 +196,8 @@ function initClock() {
 // ============================================
 
 initMenu();
-initPosition();
-initClock();
+initHeader();
+initSun();
 FEEDS.forEach(loadFeed);
 
 // Refresh expired feeds when the visitor comes back to the tab

@@ -36,7 +36,7 @@ function initMap() {
         const count = clusterAnnotation.memberAnnotations.length;
         clusterAnnotation.title = `${count} places`;
         clusterAnnotation.subtitle = ''; // clear MapKit's default "+N more" subtitle
-        clusterAnnotation.color = '#141617'; // display black, in both themes
+        clusterAnnotation.color = '#1b1d1e'; // near-black, in both themes
         clusterAnnotation.glyphText = String(count);
         clusterAnnotation.calloutEnabled = false;
         clusterAnnotation.addEventListener('select', () => {
@@ -133,21 +133,17 @@ function renderChips(places) {
     const bar = document.getElementById('chip-bar');
     orderedBuckets.forEach((bucket) => {
         const chip = document.createElement('button');
-        const led = document.createElement('span');
-        led.className = 'led';
         chip.type = 'button';
         chip.className = 'key';
         chip.setAttribute('aria-pressed', 'false');
-        chip.append(led, `${bucket} (${counts.get(bucket)})`);
+        chip.textContent = `${bucket} (${counts.get(bucket)})`;
         chip.addEventListener('click', () => {
             if (activeBuckets.has(bucket)) {
                 activeBuckets.delete(bucket);
             } else {
                 activeBuckets.add(bucket);
             }
-            const active = activeBuckets.has(bucket);
-            chip.setAttribute('aria-pressed', String(active));
-            led.classList.toggle('on', active);
+            chip.setAttribute('aria-pressed', String(activeBuckets.has(bucket)));
             applyFilters();
         });
         bar.appendChild(chip);

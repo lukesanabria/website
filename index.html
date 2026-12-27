@@ -53,347 +53,254 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#e9e9e9">
+    <meta name="theme-color" content="#cbcbcb">
     <meta name="color-scheme" content="light">
 
     <!-- Before the stylesheet so a saved theme and color apply before first paint -->
     <script src="/theme-color.js"></script>
     <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/grain.png" as="image">
+    <link rel="preload" href="/assets/patina.webp" as="image">
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
 
     <!-- Navigation -->
-    <nav class="bar unit" aria-label="Main">
-        <a href="#home" class="bar-name">Luke Sanabria</a>
-        <div id="menu" class="bar-menu">
-            <div class="well keys">
-                <a class="key" href="#about">Experience</a>
-                <a class="key" href="#projects">Projects</a>
-                <a class="key" href="#writing">Writing</a>
-                <a class="key" href="#skills">Skills &amp; Interests</a>
-                <a class="key" href="#contact">Get in Touch</a>
+    <header class="top">
+        <nav class="wrap" aria-label="Main">
+            <a class="home" href="#home">Luke Sanabria</a>
+            <div id="menu" class="links">
+                <a href="#about">Experience</a>
+                <a href="#projects">Projects</a>
+                <a href="#writing">Writing</a>
+                <a href="#skills">Skills &amp; Interests</a>
+                <a href="#contact">Get in Touch</a>
             </div>
-        </div>
-                <div class="controls">
-                    <label class="knob" title="Pick site color">
-                        <input id="colorPicker" type="color" value="#f26105" aria-label="Pick site color">
-                        <span class="knob-face" aria-hidden="true"></span>
-                    </label>
-                    <button id="colorReset" class="reset" type="button" aria-label="Reset site color" hidden>Reset</button>
-                    <button id="darkModeToggle" class="switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark mode"><span aria-hidden="true"></span></button>
-                </div>
-        <button id="menuToggle" class="cap menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
-        <span class="fader" aria-hidden="true"><i></i></span>
-    </nav>
+            <div class="controls">
+                <label class="swatch" title="Pick site color">
+                    <input id="colorPicker" type="color" value="#f26105" aria-label="Pick site color">
+                    <i aria-hidden="true"></i><span aria-hidden="true">Color</span>
+                </label>
+                <button id="colorReset" type="button" aria-label="Reset site color" hidden>Reset</button>
+                <button id="darkModeToggle" class="toggle" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span aria-hidden="true">Dark</span><i aria-hidden="true"></i></button>
+            </div>
+            <button id="menuToggle" class="key" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+        </nav>
+    </header>
 
     <main id="main">
 
         <!-- Hero -->
-        <section id="home" class="unit hero">
-            <div class="hero-id">
-                <h1>Luke Sanabria</h1>
-                <p>Based in New York City</p>
-            </div>
-
-            <div class="hero-displays">
-                <div class="screen roles">
-                    <ol>
-                        <li><span>Campaign Operations at <a href="https://www.chanel.com/us/" target="_blank" rel="noopener noreferrer">Chanel</a>.</span></li>
-                        <li><span>Founder of <a href="https://fantasyfutbol.co/" target="_blank" rel="noopener noreferrer">Fantasy Futbol</a>.</span></li>
-                        <li><span>Writer of <a href="https://www.todayinmenswear.com/" target="_blank" rel="noopener noreferrer">Today in Menswear</a>.</span></li>
-                    </ol>
-                    <svg class="skyline" viewBox="0 0 560 96" fill="none" stroke="currentColor" aria-hidden="true">
-                        <path class="arc" d="M10 92A495 495 0 0 1 550 92" stroke-dasharray="1 7" stroke-linecap="round"/>
-                        <circle class="sun lit" cx="280" cy="14" r="5" fill="currentColor" stroke="none"/>
-                        <g fill="#080909" stroke-linejoin="round">
-                            <path d="M0 92V74h14V66h16v26M30 92V58h12v-6h10v40M52 92V70h18v22M70 92V48l8-6 8 6v44M86 92V62h20v30M106 92V54h6v-6h10v6h6v38M128 92V72h16v20"/>
-                            <path d="M144 92V44h5V36h5V26h4V12h2v14h4v10h5v8h5v48M174 92V60h18v32M192 92V50h14v42M206 92V68h16v24M222 92V40l11-10 11 10v52M244 92V58h18v34"/>
-                            <path d="M262 92V46h4V36l4-9 3-13 3 13 4 9v10h4v46M284 92V64h16v28M300 92V52h20v40M320 92V34h13v58M333 92V60h17v32M350 92V72h14v20"/>
-                        </g>
-                        <path d="M364 78h196M392 92V50h7v42M508 92V50h7v42M364 70q18-2 28-20 20 27 58 27t58-27q14 18 52 25"/>
-                        <path d="M406 60v18M418 67v11M430 72v6M470 72v6M482 67v11M494 60v18M524 58v20M540 67v11M380 63v15" opacity=".55"/>
-                        <path d="M0 92h560"/>
-                    </svg>
-                </div>
-                <div class="lcd" aria-hidden="true">
-                    <p><b>NYC</b><span id="lcdDay"></span></p>
-                    <p id="lcdTime">--:--</p>
-                    <p id="lcdBar"></p>
-                </div>
-            </div>
-
-            <nav class="dial" aria-label="Sections">
-                <svg class="dial-ticks" viewBox="0 0 400 400" aria-hidden="true"><line x1="200" y1="6" x2="200" y2="14" transform="rotate(-90 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(-84 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(-78 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(-72 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(-66 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(-60 200 200)"/><line x1="200" y1="6" x2="200" y2="14" transform="rotate(-54 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(-48 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(-42 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(-36 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(-30 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(-24 200 200)"/><line x1="200" y1="6" x2="200" y2="14" transform="rotate(-18 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(-12 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(-6 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(0 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(6 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(12 200 200)"/><line x1="200" y1="6" x2="200" y2="14" transform="rotate(18 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(24 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(30 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(36 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(42 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(48 200 200)"/><line x1="200" y1="6" x2="200" y2="14" transform="rotate(54 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(60 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(66 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(72 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(78 200 200)"/><line x1="200" y1="6" x2="200" y2="10" transform="rotate(84 200 200)"/><line x1="200" y1="6" x2="200" y2="14" transform="rotate(90 200 200)"/></svg>
-                <div class="disc" aria-hidden="true">
-                    <svg class="disc-face" viewBox="0 0 300 300" fill="none" stroke="currentColor">
-                        <path d="M150 12v84" stroke-width="1.1"/>
-                        <circle class="disc-mark" cx="150" cy="22" r="5.5" stroke="none"/>
-                        <circle cx="150" cy="150" r="96" opacity=".35" stroke-width=".8"/>
-                        <path id="discText" d="M40 150a110 110 0 0 0 220 0" stroke="none"/>
-                        <text fill="currentColor" stroke="none"><textPath href="#discText" startOffset="50%" text-anchor="middle">lukesanabria.com</textPath></text>
-                        <g class="disc-pins"><circle cx="150" cy="122" r="2.6"/><circle cx="125.7" cy="164" r="2.6"/><circle cx="174.3" cy="164" r="2.6"/></g>
-                    </svg>
-                    <span class="hub"></span>
-                </div>
-                <div class="dial-links">
-                    <a href="#about" data-angle="-58" style="--a:-58deg"><span><b aria-hidden="true">1</b> Experience</span></a>
-                    <a href="#projects" data-angle="-29" style="--a:-29deg"><span><b aria-hidden="true">2</b> Projects</span></a>
-                    <a href="#writing" data-angle="0" style="--a:0deg"><span><b aria-hidden="true">3</b> Writing</span></a>
-                    <a href="#skills" data-angle="29" style="--a:29deg"><span><b aria-hidden="true">4</b> Skills &amp; Interests</span></a>
-                    <a href="#contact" data-angle="58" style="--a:58deg"><span><b aria-hidden="true">5</b> Get in Touch</span></a>
-                </div>
-            </nav>
-
-            <div class="keys hero-keys">
-                <a class="key" href="https://www.linkedin.com/in/lukesanabria/" target="_blank" rel="noopener noreferrer"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></span><span>LinkedIn</span></a>
-                <a class="key" href="https://github.com/lukesanabria" target="_blank" rel="noopener noreferrer"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/></svg></span><span>GitHub</span></a>
-                <a class="key hot" href="mailto:hello@lukesanabria.com"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5h20L12 13.2z"/><path d="M2 7.6V19h20V7.6l-10 8.2z"/></svg></span><span>Email</span></a>
-                <a class="key" href="https://fantasyfutbol.co/" target="_blank" rel="noopener noreferrer"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 7.6 4.2 3-1.6 5H9.4l-1.6-5z" fill="currentColor"/><path d="M12 7.6V2.2M16.2 10.6l5.2-1.7M14.6 15.6l3.2 4.5M9.4 15.6l-3.2 4.5M7.8 10.6 2.6 8.9"/></svg></span><span>Fantasy Futbol</span></a>
-                <a class="key" href="https://www.todayinmenswear.com/" target="_blank" rel="noopener noreferrer"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 2h7l-1.7 4.5h-3.6z"/><path d="M10.2 7.7h3.6L16.8 18 12 22.5 7.2 18z"/></svg></span><span>Today in Menswear</span></a>
-            </div>
-            <a class="knurl" href="#about" aria-label="Go to Experience"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
+        <section id="home" class="wrap hero">
+            <h1>Luke Sanabria</h1>
+            <p class="city">Based in New York City</p>
+            <p class="keys">
+                <a class="key" href="https://www.linkedin.com/in/lukesanabria/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a class="key" href="https://github.com/lukesanabria" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a class="key" href="mailto:hello@lukesanabria.com">Email</a>
+                <a class="key" href="https://fantasyfutbol.co/" target="_blank" rel="noopener noreferrer">Fantasy Futbol</a>
+                <a class="key" href="https://www.todayinmenswear.com/" target="_blank" rel="noopener noreferrer">Today in Menswear</a>
+            </p>
+            <svg class="skyline" viewBox="0 0 1240 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                <path class="arc" d="M0 168Q620 -152 1240 168"/>
+                <g class="draw"><path pathLength="1" d="M0 220V186H44V220"/><path pathLength="1" d="M44 220V164H92V220"/><path pathLength="1" d="M92 220V178H128V220"/><path pathLength="1" d="M128 220V154L152.0 140L176 154V220"/><path pathLength="1" d="M176 220V162H236V220"/><path pathLength="1" d="M236 220V118H278V220"/><path pathLength="1" d="M278 220V148H322V220"/><path pathLength="1" d="M322 220V130h9v-34h8v-26h8v-14h6v-12h6v-32h6v32h6v12h6v14h8v26h8v34h9V220"/><path pathLength="1" d="M402 220V128H440V220"/><path pathLength="1" d="M440 220V90H480V220"/><path pathLength="1" d="M480 220V138H520V220"/><path pathLength="1" d="M520 220V90L566 64V220"/><path pathLength="1" d="M566 220V122H610V220"/><path pathLength="1" d="M610 220V108h7V86q3 -14 9 -22q6 -10 12 -44q3 34 12 44q6 8 9 22V108h7V220"/><path pathLength="1" d="M666 220V108H706V220"/><path pathLength="1" d="M706 220V136H752V220"/><path pathLength="1" d="M752 220V70H780V220"/><path pathLength="1" d="M780 220V152H824V220"/><path pathLength="1" d="M824 220V174H860V220"/><path pathLength="1" d="M860 196H1240"/><path pathLength="1" d="M860 201H1240"/><path pathLength="1" d="M941 220V122h18V220M946 196V144q4 -9 8 0V196"/><path pathLength="1" d="M1121 220V122h18V220M1126 196V144q4 -9 8 0V196"/><path pathLength="1" d="M951 126Q1040 254 1129 126"/><path pathLength="1" d="M860 186Q915 172 941 126M1139 126Q1165 172 1240 188"/></g>
+                <path class="fine" d="M7 202H37M7 211H37M71.84 164v-7M83.84 164v-7M70.84 157h14v-12h-14zM70.84 145l7 -6l7 6M99.2 194V210M106.4 194V210M113.6 194V210M120.8 194V210M183 178H229M183 187H229M183 196H229M183 205H229M243.0 134V210M250.0 134V210M257.0 134V210M264.0 134V210M271.0 134V210M303.52 148v-7M315.52 148v-7M302.52 141h14v-12h-14zM302.52 129l7 -6l7 6M285 164H315M285 173H315M285 182H315M285 191H315M285 200H315M285 209H315M330.0 142V210M338.0 142V210M346.0 142V210M354.0 142V210M362.0 142V210M370.0 142V210M378.0 142V210M386.0 142V210M394.0 142V210M409 144H433M409 153H433M409 162H433M409 171H433M409 180H433M409 189H433M409 198H433M409 207H433M448.0 106V210M456.0 106V210M464.0 106V210M472.0 106V210M503.2 138v-7M515.2 138v-7M502.2 131h14v-12h-14zM502.2 119l7 -6l7 6M527 96H559M527 105H559M527 114H559M527 123H559M527 132H559M527 141H559M527 150H559M527 159H559M527 168H559M527 177H559M527 186H559M527 195H559M527 204H559M618.0 120V210M626.0 120V210M634.0 120V210M642.0 120V210M650.0 120V210M658.0 120V210M673 124H699M673 133H699M673 142H699M673 151H699M673 160H699M673 169H699M673 178H699M673 187H699M673 196H699M673 205H699M732.68 136v-7M744.68 136v-7M731.68 129h14v-12h-14zM731.68 117l7 -6l7 6M713.7 152V210M721.3 152V210M729.0 152V210M736.7 152V210M744.3 152V210M759.0 86V210M766.0 86V210M773.0 86V210M787 168H817M787 177H817M787 186H817M787 195H817M787 204H817M964 143.3V196M976 156.9V196M988 168.2V196M1000 177.1V196M1012 183.7V196M1024 187.9V196M1036 189.9V196M1048 189.5V196M1060 186.8V196M1072 181.7V196M1084 174.4V196M1096 164.7V196M1108 152.6V196M1120 138.3V196"/>
+                <circle class="sun" cx="620" cy="8" r="7"/>
+            </svg>
+            <ul class="roles">
+                <li>Campaign Operations at <a href="https://www.chanel.com/us/" target="_blank" rel="noopener noreferrer">Chanel</a>.</li>
+                <li>Founder of <a href="https://fantasyfutbol.co/" target="_blank" rel="noopener noreferrer">Fantasy Futbol</a>.</li>
+                <li>Writer of <a href="https://www.todayinmenswear.com/" target="_blank" rel="noopener noreferrer">Today in Menswear</a>.</li>
+            </ul>
         </section>
 
-        <!-- Experience -->
-        <section id="about" class="unit">
-            <header class="unit-head">
-                <span class="num" aria-hidden="true">1</span>
-                <h2>Experience</h2>
-            </header>
-            <div class="well jobs">
-                <div class="screen timeline" aria-hidden="true">
-                    <ol>
-                        <li class="on"><span>1 <em>Chanel</em></span><i style="--from:93.9%;--to:100%"></i></li>
-                        <li><span>2 <em>Max Mara</em></span><i style="--from:81.8%;--to:93.9%"></i></li>
-                        <li><span>3 <em>Max Mara</em></span><i style="--from:73.5%;--to:81.8%"></i></li>
-                        <li class="on"><span>4 <em>Fantasy Futbol</em></span><i style="--from:72.7%;--to:100%"></i></li>
-                        <li><span>5 <em>AlphaSights</em></span><i style="--from:45.5%;--to:72.7%"></i></li>
-                        <li><span>6 <em>Boston College</em></span><i style="--from:5.5%;--to:40.5%"></i></li>
-                        <li><span>7 <em>Middlebury</em></span><i style="--from:24%;--to:32.5%"></i></li>
-                    </ol>
-                    <p class="years"><span>2016</span><span>2017</span><span>2018</span><span>2019</span><span>2020</span><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></p>
-                </div>
-                <article class="plate job">
-                    <p class="job-date"><span class="led on" aria-hidden="true"></span>May 2026 - Present<span class="num" aria-hidden="true">1</span></p>
-                    <h3>Campaign Operations</h3>
-                    <p class="job-org"><a href="https://www.chanel.com/us/" target="_blank" rel="noopener noreferrer">Chanel</a></p>
+        <!-- Experience: the rule above each entry marks its years on the scale -->
+        <section id="about" class="wrap">
+            <h2>Experience</h2>
+            <ol class="years" aria-hidden="true"><li>2016</li><li>2017</li><li>2018</li><li>2019</li><li>2020</li><li>2021</li><li>2022</li><li>2023</li><li>2024</li><li>2025</li><li>2026</li></ol>
+            <ol class="jobs">
+                <li class="now" style="--from:93.9%;--to:100%">
+                    <p class="date">May 2026 - Present</p>
+                    <div><h3>Campaign Operations</h3><p class="org"><a href="https://www.chanel.com/us/" target="_blank" rel="noopener noreferrer">Chanel</a></p></div>
                     <p>Joined the team to scale automation and personalization of campaign marketing using Salesforce Marketing Cloud.</p>
-                </article>
-                <article class="plate job">
-                    <p class="job-date"><span class="led" aria-hidden="true"></span>Jan 2025 - Apr 2026<span class="num" aria-hidden="true">2</span></p>
-                    <h3>Assistant Manager, E-Commerce Operations &amp; Omnichannel Strategy</h3>
-                    <p class="job-org"><a href="https://www.maxmara.com" target="_blank" rel="noopener noreferrer">Max Mara Fashion Group</a></p>
+                </li>
+                <li style="--from:81.8%;--to:93.9%">
+                    <p class="date">Jan 2025 - Apr 2026</p>
+                    <div><h3>Assistant Manager, E-Commerce Operations &amp; Omnichannel Strategy</h3><p class="org"><a href="https://www.maxmara.com" target="_blank" rel="noopener noreferrer">Max Mara Fashion Group</a></p></div>
                     <p>Lead omnichannel operations for seven luxury brands. Manage vendor-direct fulfillment programs across major wholesale partners and oversee customer care team. Own order lifecycle across multiple fulfillment channels.</p>
-                </article>
-                <article class="plate job">
-                    <p class="job-date"><span class="led" aria-hidden="true"></span>Feb 2024 - Dec 2024<span class="num" aria-hidden="true">3</span></p>
-                    <h3>E-Commerce Operations Coordinator</h3>
-                    <p class="job-org"><a href="https://www.maxmara.com" target="_blank" rel="noopener noreferrer">Max Mara Fashion Group</a></p>
+                </li>
+                <li style="--from:73.5%;--to:81.8%">
+                    <p class="date">Feb 2024 - Dec 2024</p>
+                    <div><h3>E-Commerce Operations Coordinator</h3><p class="org"><a href="https://www.maxmara.com" target="_blank" rel="noopener noreferrer">Max Mara Fashion Group</a></p></div>
                     <p>Coordinated omnichannel fulfillment across retail stores and distribution centers. Owned US inventory analysis and built wholesale team's operational tech stack. Supported executive reporting for C-suite leadership.</p>
-                </article>
-                <article class="plate job">
-                    <p class="job-date"><span class="led on" aria-hidden="true"></span>Jan 2024 - Present<span class="num" aria-hidden="true">4</span></p>
-                    <h3>Founder &amp; Product Lead</h3>
-                    <p class="job-org"><a href="https://fantasyfutbol.co/" target="_blank" rel="noopener noreferrer">Fantasy Futbol</a></p>
+                </li>
+                <li class="now" style="--from:72.7%;--to:100%">
+                    <p class="date">Jan 2024 - Present</p>
+                    <div><h3>Founder &amp; Product Lead</h3><p class="org"><a href="https://fantasyfutbol.co/" target="_blank" rel="noopener noreferrer">Fantasy Futbol</a></p></div>
                     <p>Building fantasy soccer mobile app covering Big 5 European leagues. Own all business administration, product management and engineering. Currently live in the App Store with Google Play coming soon.</p>
-                </article>
-                <article class="plate job">
-                    <p class="job-date"><span class="led" aria-hidden="true"></span>Jan 2021 - Dec 2023<span class="num" aria-hidden="true">5</span></p>
-                    <h3>Associate, Client Services</h3>
-                    <p class="job-org"><a href="https://www.alphasights.com" target="_blank" rel="noopener noreferrer">AlphaSights</a></p>
+                </li>
+                <li style="--from:45.5%;--to:72.7%">
+                    <p class="date">Jan 2021 - Dec 2023</p>
+                    <div><h3>Associate, Client Services</h3><p class="org"><a href="https://www.alphasights.com" target="_blank" rel="noopener noreferrer">AlphaSights</a></p></div>
                     <p>Facilitated industry diligence for institutional investors in PE and credit markets. Recruited industry experts to support client research. Developed and scaled key accounts in capital markets vertical.</p>
-                </article>
-                <article class="plate job">
-                    <p class="job-date"><span class="led" aria-hidden="true"></span>2016 - 2020<span class="num" aria-hidden="true">6</span></p>
-                    <h3>Boston College</h3>
-                    <p class="job-org"><a href="https://www.bc.edu/bc-web/schools/morrissey/sites/isp.html" target="_blank" rel="noopener noreferrer">Bachelor of Arts, Cum Laude</a></p>
+                </li>
+                <li style="--from:5.5%;--to:40.5%">
+                    <p class="date">2016 - 2020</p>
+                    <div><h3>Boston College</h3><p class="org"><a href="https://www.bc.edu/bc-web/schools/morrissey/sites/isp.html" target="_blank" rel="noopener noreferrer">Bachelor of Arts, Cum Laude</a></p></div>
                     <p>Major in International Studies, minor in Mandarin Chinese</p>
-                </article>
-                <article class="plate job">
-                    <p class="job-date"><span class="led" aria-hidden="true"></span>2018 - 2019<span class="num" aria-hidden="true">7</span></p>
-                    <h3>Middlebury Language Schools</h3>
-                    <p class="job-org"><a href="https://www.middlebury.edu/schools-abroad/schools/greater-china" target="_blank" rel="noopener noreferrer">Full-year Mandarin immersion program</a></p>
+                </li>
+                <li style="--from:24%;--to:32.5%">
+                    <p class="date">2018 - 2019</p>
+                    <div><h3>Middlebury Language Schools</h3><p class="org"><a href="https://www.middlebury.edu/schools-abroad/schools/greater-china" target="_blank" rel="noopener noreferrer">Full-year Mandarin immersion program</a></p></div>
                     <p>Semester in Beijing, semester in Hangzhou. Both spent with Chinese roommates and both requiring Mandarin-language thesis</p>
-                </article>
-            </div>
+                </li>
+            </ol>
         </section>
 
         <!-- Projects -->
-        <section id="projects" class="unit">
-            <header class="unit-head">
-                <span class="num" aria-hidden="true">2</span>
-                <h2>Projects</h2>
-            </header>
-            <div class="well pair">
-                <article class="project">
-                    <div class="screen art">
-                        <svg viewBox="0 0 560 150" fill="none" stroke="currentColor" aria-hidden="true">
-                                <g opacity=".75"><path d="M60 14h440v122H60zM280 14v122"/><circle cx="280" cy="75" r="26"/><path d="M60 40h56v70H60M60 57h22v36H60M500 40h-56v70h56M500 57h-22v36h22"/><path d="M116 62a18 18 0 0 1 0 26M444 62a18 18 0 0 0 0 26"/></g>
-                                <g class="lit" stroke-width="1.5"><path d="M92 75 170 40 214 104 318 52 392 96 478 75" stroke-dasharray="2 5" stroke-linecap="round"/><g fill="#080909"><circle cx="92" cy="75" r="5"/><circle cx="170" cy="40" r="5"/><circle cx="214" cy="104" r="5"/><circle cx="318" cy="52" r="5"/><circle cx="392" cy="96" r="5"/></g><circle class="run" r="4" cx="478" cy="75" fill="currentColor" stroke="none"/></g>
-                            </svg>
-                    </div>
-                    <div class="plate project-body">
-                        <div class="project-head">
-                            <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 7.6 4.2 3-1.6 5H9.4l-1.6-5z" fill="currentColor"/><path d="M12 7.6V2.2M16.2 10.6l5.2-1.7M14.6 15.6l3.2 4.5M9.4 15.6l-3.2 4.5M7.8 10.6 2.6 8.9"/></svg></span>Fantasy Futbol</h3>
-                            <span class="status"><span class="led on" aria-hidden="true"></span>Active</span>
-                        </div>
-                        <p>A fantasy soccer mobile game covering the Big 5 European leagues, domestic cups, and European tournaments. Currently live in the Apple App Store.</p>
-                        <div class="specs">
-                            <div><h4>Coverage</h4><p>Premier League, La Liga, Serie A, Bundesliga, Ligue 1, UEFA Champions League, UEFA Europa League, UEFA Conference League, and all domestic cups</p></div>
-                            <div><h4>Team</h4><p>Co-founded with Sam Bender (Senior Software Engineer, Meta) Engineered by Deepali Gupta (Full-Stack Developer)</p></div>
-                        </div>
-                    </div>
-                    <div class="keys">
+        <section id="projects" class="wrap">
+            <h2>Projects</h2>
+            <div class="pair">
+                <article>
+                    <div class="art mid"><svg viewBox="0 0 640 340" aria-hidden="true">
+                        <path d="M70 40h500v260H70zM320 40v260M70 95h84v150H70M70 135h34v70H70M570 95h-84v150h84M570 135h-34v70h34M154 142a38 38 0 0 1 0 56M486 142a38 38 0 0 0 0 56"/><circle cx="320" cy="170" r="48"/>
+                        <path class="pass" d="M130 170 212 92 262 236 372 118 452 226 548 170"/>
+                        <g class="men"><circle cx="130" cy="170" r="7"/><circle cx="212" cy="92" r="7"/><circle cx="262" cy="236" r="7"/><circle cx="372" cy="118" r="7"/><circle cx="452" cy="226" r="7"/></g><circle class="sun" cx="548" cy="170" r="7"/>
+                    </svg></div>
+                    <h3>Fantasy Futbol <span class="status">Active</span></h3>
+                    <p class="lead">A fantasy soccer mobile game covering the Big 5 European leagues, domestic cups, and European tournaments. Currently live in the Apple App Store.</p>
+                    <dl>
+                        <div><dt>Coverage</dt><dd>Premier League, La Liga, Serie A, Bundesliga, Ligue 1, UEFA Champions League, UEFA Europa League, UEFA Conference League, and all domestic cups</dd></div>
+                        <div><dt>Team</dt><dd>Co-founded with Sam Bender (Senior Software Engineer, Meta) Engineered by Deepali Gupta (Full-Stack Developer)</dd></div>
+                    </dl>
+                    <p class="keys">
                         <a class="key" href="https://apps.apple.com/us/app/fantasy-f%C3%BAtbol/id6755744058" target="_blank" rel="noopener noreferrer">Apple App Store</a>
                         <a class="key" href="https://fantasyfutbol.co/" target="_blank" rel="noopener noreferrer">Website</a>
-                    </div>
+                    </p>
                 </article>
-                <article class="project">
-                    <div class="screen art">
-                        <svg viewBox="0 0 560 150" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true">
-                                <g opacity=".75"><path d="M190 150 176 96l-46 34-30-34 62-62 66-20 52 26 52-26 66 20 62 62-30 34-46-34-14 54"/><path d="m228 14 26 44 26-18 26 18 26-44M228 14c20-8 84-8 104 0"/><path d="M182 60l-6 36M378 60l6 36"/><path d="M314 84h32v30l-16 10-16-10z"/><path d="M40 20v110M34 20h12M34 130h12M520 20v110M514 20h12M514 130h12" opacity=".6"/><path d="M36 42h8M36 64h8M36 86h8M36 108h8M516 42h8M516 64h8M516 86h8M516 108h8" opacity=".6"/></g>
-                                <g class="lit" stroke-width="1.5"><path d="m271 42 9-6 9 6-4 15h-10z"/><path d="m275 57-9 60 14 20 14-20-9-60z"/><path d="m272 78 14 10M270 92l18 13M268 106l19 14"/></g>
-                            </svg>
-                    </div>
-                    <div class="plate project-body">
-                        <div class="project-head">
-                            <h3><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 2h7l-1.7 4.5h-3.6z"/><path d="M10.2 7.7h3.6L16.8 18 12 22.5 7.2 18z"/></svg></span>Today in Menswear</h3>
-                            <span class="status"><span class="led on" aria-hidden="true"></span>Active</span>
-                        </div>
-                        <p>A menswear newsletter covering exclusively menswear product across price and style spectrums. Distributed via email, YouTube Shorts, TikTok, X/Twitter, and Instagram Reels.</p>
-                        <div class="specs">
-                            <div><h4>Distribution</h4><p>Email (beehiiv), YouTube Shorts, TikTok, X/Twitter, Instagram Reels</p></div>
-                            <div><h4>Monetization</h4><p>Affiliate marketing through ShopMy</p></div>
-                        </div>
-                    </div>
-                    <div class="keys">
+                <article>
+                    <div class="art pale"><svg viewBox="0 0 640 340" aria-hidden="true">
+                        <path d="M212 330V176l-14-34-64 58-52-54 92-94 92-30M428 330V176l14-34 64 58 52-54-92-94-92-30"/>
+                        <path d="M266 22c18-10 90-10 108 0l-54 62zM266 22l-14 26 40 62 28-26 28 26 40-62-14-26M96 132l52 54M544 132l-52 54"/>
+                        <path d="M368 152h52v46l-26 15-26-15zM368 162h52"/>
+                        <path class="fine" d="M212 176l-6 0M320 330V304M224 200v120M416 226v94"/>
+                        <path class="tie" d="M308 88h24l-5 25h-14zM313 113l-17 142 24 32 24-32-17-142M309 146l25 17M306 176l31 21M302 208l38 26M299 240l36 25"/>
+                    </svg></div>
+                    <h3>Today in Menswear <span class="status">Active</span></h3>
+                    <p class="lead">A menswear newsletter covering exclusively menswear product across price and style spectrums. Distributed via email, YouTube Shorts, TikTok, X/Twitter, and Instagram Reels.</p>
+                    <dl>
+                        <div><dt>Distribution</dt><dd>Email (beehiiv), YouTube Shorts, TikTok, X/Twitter, Instagram Reels</dd></div>
+                        <div><dt>Monetization</dt><dd>Affiliate marketing through ShopMy</dd></div>
+                    </dl>
+                    <p class="keys">
                         <a class="key" href="https://www.todayinmenswear.com/subscribe" target="_blank" rel="noopener noreferrer">Subscribe</a>
                         <a class="key" href="https://www.todayinmenswear.com/" target="_blank" rel="noopener noreferrer">Website</a>
-                    </div>
+                    </p>
                 </article>
             </div>
         </section>
 
         <!-- Writing -->
-        <section id="writing" class="unit">
-            <header class="unit-head">
-                <span class="num" aria-hidden="true">3</span>
+        <section id="writing" class="band">
+            <div class="wrap">
                 <h2>Writing</h2>
-            </header>
-            <div class="well pair">
-                <article class="feed">
-                    <div class="plate">
-                        <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 7.6 4.2 3-1.6 5H9.4l-1.6-5z" fill="currentColor"/><path d="M12 7.6V2.2M16.2 10.6l5.2-1.7M14.6 15.6l3.2 4.5M9.4 15.6l-3.2 4.5M7.8 10.6 2.6 8.9"/></svg></span>The Commissioner's Report</h3>
-                        <p>As the founder and therefore Commissioner of Fantasy Futbol, I write monthly building-in-public updates on how app development, strategy and community building is progressing.</p>
+                <div class="pair">
+                <article>
+                    <h3>The Commissioner's Report</h3>
+                    <p class="lead">As the founder and therefore Commissioner of Fantasy Futbol, I write monthly building-in-public updates on how app development, strategy and community building is progressing.</p>
+                    <div id="ff-posts" class="posts" aria-live="polite">
+                        <div class="post loading"></div>
+                        <div class="post loading"></div>
+                        <div class="post loading"></div>
                     </div>
-                    <div id="ff-posts" class="screen posts" aria-live="polite">
-                        <div class="post loading"><i></i><i></i><i></i></div>
-                        <div class="post loading"><i></i><i></i><i></i></div>
-                        <div class="post loading"><i></i><i></i><i></i></div>
-                    </div>
-                    <div class="keys">
-                        <a class="key" href="https://fantasyfutbol.substack.com/" target="_blank" rel="noopener noreferrer">View all Fantasy Futbol posts →</a>
-                    </div>
+                    <p class="keys"><a class="key" href="https://fantasyfutbol.substack.com/" target="_blank" rel="noopener noreferrer">View all Fantasy Futbol posts →</a></p>
                 </article>
-                <article class="feed">
-                    <div class="plate">
-                        <h3><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 2h7l-1.7 4.5h-3.6z"/><path d="M10.2 7.7h3.6L16.8 18 12 22.5 7.2 18z"/></svg></span>Today in Menswear</h3>
-                        <p>Once a week on Friday afternoons, I share menswear products across five categories: luxury, workwear, streetwear, office attire and formal wear. Tap in.</p>
+                <article>
+                    <h3>Today in Menswear</h3>
+                    <p class="lead">Once a week on Friday afternoons, I share menswear products across five categories: luxury, workwear, streetwear, office attire and formal wear. Tap in.</p>
+                    <div id="tim-posts" class="posts" aria-live="polite">
+                        <div class="post loading"></div>
+                        <div class="post loading"></div>
+                        <div class="post loading"></div>
                     </div>
-                    <div id="tim-posts" class="screen posts" aria-live="polite">
-                        <div class="post loading"><i></i><i></i><i></i></div>
-                        <div class="post loading"><i></i><i></i><i></i></div>
-                        <div class="post loading"><i></i><i></i><i></i></div>
-                    </div>
-                    <div class="keys">
-                        <a class="key" href="https://www.todayinmenswear.com/" target="_blank" rel="noopener noreferrer">View all Today in Menswear posts →</a>
-                    </div>
+                    <p class="keys"><a class="key" href="https://www.todayinmenswear.com/" target="_blank" rel="noopener noreferrer">View all Today in Menswear posts →</a></p>
                 </article>
+                </div>
             </div>
         </section>
 
         <!-- Skills & Interests -->
-        <section id="skills" class="unit">
-            <header class="unit-head">
-                <span class="num" aria-hidden="true">4</span>
-                <h2>Skills &amp; Interests</h2>
-            </header>
-            <div class="well skills">
-                <h3 class="plate strip">Professional</h3>
-                <div class="plate">
-                    <h4>Languages</h4>
-                    <ul class="holes">
-                        <li>Mandarin Chinese (8 years, full-year immersion in China)</li>
-                        <li>Spanish (2 years and counting of daily active study)</li>
-                    </ul>
-                </div>
-                <div class="plate">
-                    <h4>Technical</h4>
-                    <ul class="holes">
-                        <li>Salesforce Service Cloud &amp; Marketing Cloud</li>
-                        <li>Google Analytics</li>
-                        <li>Looker Studio</li>
-                        <li>Tableau</li>
-                        <li>Excel</li>
-                        <li>iOS App Development and Prototyping</li>
-                    </ul>
-                </div>
-                <div class="plate">
-                    <h4>Operations</h4>
-                    <ul class="holes">
-                        <li>Omnichannel fulfillment</li>
-                        <li>Marketplace integrations (EDI/API)</li>
-                        <li>Vendor-direct programs</li>
-                        <li>Dropship conversion</li>
-                        <li>Product Management</li>
-                        <li>Business Administration</li>
-                    </ul>
-                </div>
-                <div class="plate">
-                    <h3>Personal Interests</h3>
-                    <ul class="holes">
-                        <li>Digital hygiene</li>
-                        <li>Arsenal FC and Boston sports</li>
-                        <li>Men's fashion and style</li>
-                        <li>Skateboarding</li>
-                        <li>Niche consumer software</li>
-                    </ul>
-                </div>
-                <div class="plate tech">
-                    <h3>Tech Competencies</h3>
-                    <div class="tech-groups">
-                        <div><h4>Productivity</h4><p class="caps"><a class="cap" href="https://claude.ai" target="_blank" rel="noopener noreferrer">Claude</a> <a class="cap" href="https://obsidian.md" target="_blank" rel="noopener noreferrer">Obsidian</a> <a class="cap" href="https://flexibits.com/fantastical" target="_blank" rel="noopener noreferrer">Fantastical</a> <a class="cap" href="https://flighty.com" target="_blank" rel="noopener noreferrer">Flighty</a></p></div>
-                        <div><h4>Media</h4><p class="caps"><a class="cap" href="https://readwise.io/read" target="_blank" rel="noopener noreferrer">Readwise Reader</a> <a class="cap" href="https://calibre-ebook.com" target="_blank" rel="noopener noreferrer">Calibre</a> <a class="cap" href="https://overcast.fm" target="_blank" rel="noopener noreferrer">Overcast</a> <a class="cap" href="https://github.com/fer0n/Unwatched" target="_blank" rel="noopener noreferrer">Unwatched</a></p></div>
-                        <div><h4>Privacy</h4><p class="caps"><a class="cap" href="https://proton.me/pass" target="_blank" rel="noopener noreferrer">Proton Pass</a> <a class="cap" href="https://proton.me/mail" target="_blank" rel="noopener noreferrer">Proton Mail</a> <a class="cap" href="https://nextdns.io" target="_blank" rel="noopener noreferrer">NextDNS</a> <a class="cap" href="https://signal.org" target="_blank" rel="noopener noreferrer">Signal</a></p></div>
-                        <div><h4>Finance</h4><p class="caps"><a class="cap" href="https://copilot.money" target="_blank" rel="noopener noreferrer">Copilot Money</a></p></div>
-                        <div><h4>Development</h4><p class="caps"><a class="cap" href="https://claude.com/product/claude-code" target="_blank" rel="noopener noreferrer">Claude Code</a> <a class="cap" href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a> <a class="cap" href="https://vercel.com" target="_blank" rel="noopener noreferrer">Vercel</a> <a class="cap" href="https://aws.amazon.com" target="_blank" rel="noopener noreferrer">AWS</a> <a class="cap" href="https://expo.dev" target="_blank" rel="noopener noreferrer">Expo</a> <a class="cap" href="https://reactnative.dev" target="_blank" rel="noopener noreferrer">React Native</a></p></div>
+        <section id="skills" class="wrap">
+            <h2>Skills &amp; Interests</h2>
+            <div class="row">
+                <h3>Professional</h3>
+                <div class="thirds">
+                    <div>
+                        <h4>Languages</h4>
+                        <ul>
+                            <li>Mandarin Chinese (8 years, full-year immersion in China)</li>
+                            <li>Spanish (2 years and counting of daily active study)</li>
+                        </ul>
                     </div>
+                    <div>
+                        <h4>Technical</h4>
+                        <ul>
+                            <li>Salesforce Service Cloud &amp; Marketing Cloud</li>
+                            <li>Google Analytics</li>
+                            <li>Looker Studio</li>
+                            <li>Tableau</li>
+                            <li>Excel</li>
+                            <li>iOS App Development and Prototyping</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Operations</h4>
+                        <ul>
+                            <li>Omnichannel fulfillment</li>
+                            <li>Marketplace integrations (EDI/API)</li>
+                            <li>Vendor-direct programs</li>
+                            <li>Dropship conversion</li>
+                            <li>Product Management</li>
+                            <li>Business Administration</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <h3>Personal Interests</h3>
+                <ul class="inline">
+                    <li>Digital hygiene</li>
+                    <li>Arsenal FC and Boston sports</li>
+                    <li>Men's fashion and style</li>
+                    <li>Skateboarding</li>
+                    <li>Niche consumer software</li>
+                </ul>
+            </div>
+            <div class="row">
+                <h3>Tech Competencies</h3>
+                <div class="tech">
+                        <div><h4>Productivity</h4><ul><li><a href="https://claude.ai" target="_blank" rel="noopener noreferrer">Claude</a></li><li><a href="https://obsidian.md" target="_blank" rel="noopener noreferrer">Obsidian</a></li><li><a href="https://flexibits.com/fantastical" target="_blank" rel="noopener noreferrer">Fantastical</a></li><li><a href="https://flighty.com" target="_blank" rel="noopener noreferrer">Flighty</a></li></ul></div>
+                        <div><h4>Media</h4><ul><li><a href="https://readwise.io/read" target="_blank" rel="noopener noreferrer">Readwise Reader</a></li><li><a href="https://calibre-ebook.com" target="_blank" rel="noopener noreferrer">Calibre</a></li><li><a href="https://overcast.fm" target="_blank" rel="noopener noreferrer">Overcast</a></li><li><a href="https://github.com/fer0n/Unwatched" target="_blank" rel="noopener noreferrer">Unwatched</a></li></ul></div>
+                        <div><h4>Privacy</h4><ul><li><a href="https://proton.me/pass" target="_blank" rel="noopener noreferrer">Proton Pass</a></li><li><a href="https://proton.me/mail" target="_blank" rel="noopener noreferrer">Proton Mail</a></li><li><a href="https://nextdns.io" target="_blank" rel="noopener noreferrer">NextDNS</a></li><li><a href="https://signal.org" target="_blank" rel="noopener noreferrer">Signal</a></li></ul></div>
+                        <div><h4>Finance</h4><ul><li><a href="https://copilot.money" target="_blank" rel="noopener noreferrer">Copilot Money</a></li></ul></div>
+                        <div><h4>Development</h4><ul><li><a href="https://claude.com/product/claude-code" target="_blank" rel="noopener noreferrer">Claude Code</a></li><li><a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://vercel.com" target="_blank" rel="noopener noreferrer">Vercel</a></li><li><a href="https://aws.amazon.com" target="_blank" rel="noopener noreferrer">AWS</a></li><li><a href="https://expo.dev" target="_blank" rel="noopener noreferrer">Expo</a></li><li><a href="https://reactnative.dev" target="_blank" rel="noopener noreferrer">React Native</a></li></ul></div>
                 </div>
             </div>
         </section>
 
         <!-- Get in Touch -->
-        <section id="contact" class="unit contact">
-            <div class="mesh" aria-hidden="true"></div>
-            <div class="contact-body">
-            <header class="unit-head">
-                <span class="num" aria-hidden="true">5</span>
-                <h2>Get in Touch</h2>
-            </header>
-                <p>Want to connect? Feel free to reach out for any reason.</p>
-            </div>
-            <div class="keys contact-keys">
-                <a class="key hot" href="mailto:hello@lukesanabria.com"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5h20L12 13.2z"/><path d="M2 7.6V19h20V7.6l-10 8.2z"/></svg></span>hello@lukesanabria.com</a>
-            </div>
+        <section id="contact" class="wrap">
+            <h2>Get in Touch</h2>
+            <p class="lead">Want to connect? Feel free to reach out for any reason.</p>
+            <a class="mail" href="mailto:hello@lukesanabria.com">hello@lukesanabria.com</a>
         </section>
     </main>
 
     <!-- Footer -->
-    <footer>
+    <footer class="wrap">
         <p>© 2026 Luke Sanabria. Built with HTML, CSS, and Vanilla JavaScript.</p>
-        <p class="foot-links">
+        <p class="foot">
             <a href="https://www.linkedin.com/in/lukesanabria/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             <a href="https://github.com/lukesanabria" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="mailto:hello@lukesanabria.com">Email</a>
