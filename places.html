@@ -11,29 +11,8 @@
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="apple-touch-icon" href="/favicon.png">
 
-    <!-- Tailwind CSS -->
-    <!-- Before Tailwind so a saved site color applies before first paint -->
+    <!-- Before the stylesheets so a saved site color applies before first paint -->
     <script src="theme-color.js"></script>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        ivory: 'rgb(var(--ivory) / <alpha-value>)',
-                        charcoal: 'rgb(var(--charcoal) / <alpha-value>)',
-                        'warm-gray': 'rgb(var(--warm-gray) / <alpha-value>)',
-                        'ff-green': '#39FF14'
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif']
-                    }
-                }
-            }
-        }
-    </script>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +21,9 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="style.css">
+
+    <!-- Tailwind CSS, prebuilt (see README). Must stay after style.css: Tailwind wins ties. -->
+    <link rel="stylesheet" href="tailwind.css">
 </head>
 <body class="h-[100dvh] flex flex-col bg-ivory dark:bg-charcoal text-charcoal dark:text-ivory transition-colors duration-300">
 
