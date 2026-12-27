@@ -5,7 +5,7 @@ A modern, professional personal website showcasing projects, writing, and profes
 ## Features
 
 - **Hardware Design**: Reads as machined grey aluminium: modules, flush keys, small displays, a turning disc
-- **Dark Mode**: Black version of the same hardware; system preference detection with manual toggle
+- **Dark Mode**: Black version of the same hardware, only when chosen with the switch; grey is the default on every device
 - **Color Picker**: Sets the accent and lightly tints the metal; text contrast stays fixed
 - **RSS Integration**: Automatically fetches and displays latest posts from Fantasy Futbol and Today in Menswear
 - **Responsive**: Mobile-first design that works beautifully on all devices

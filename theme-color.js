@@ -4,6 +4,9 @@
 // Shared by index.html and places.html. Loaded synchronously in <head> so a
 // saved theme and color apply before first paint (no flash).
 //
+// Grey is the default for everyone: the device's own dark setting is ignored on
+// purpose, and only a choice saved with the switch shows the black version.
+//
 // The picked color does two things: it becomes the accent (LEDs, knob recess,
 // display graphics), and it lightly anodises the metal. Metal and text tokens
 // in style.css have a fixed OKLCH lightness and only take the hue and a capped
@@ -50,19 +53,19 @@ function applyThemeColor(hex) {
     root.setProperty('--accent-lit', `oklch(${Math.min(Math.max(l, 0.74), 0.9).toFixed(3)} ${chroma} ${hue})`);
 }
 
-const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 const isDarkTheme = () => document.documentElement.classList.contains('dark');
 
 function applyTheme(dark) {
     document.documentElement.classList.toggle('dark', dark);
     document.getElementById('darkModeToggle')?.setAttribute('aria-checked', String(dark));
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c0d0d' : '#e9e9e9');
+    // Colors the blank canvas shown before the stylesheet arrives
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', dark ? 'dark' : 'light');
     document.dispatchEvent(new CustomEvent('themechange'));
 }
 
 document.documentElement.classList.add('js');
-const savedTheme = store.get(THEME_KEY);
-applyTheme(savedTheme ? savedTheme === 'dark' : systemDark.matches);
+applyTheme(store.get(THEME_KEY) === 'dark');
 applyThemeColor(store.get(THEME_COLOR_KEY));
 
 function initThemeControls() {
@@ -71,9 +74,6 @@ function initThemeControls() {
     toggle?.addEventListener('click', () => {
         applyTheme(!isDarkTheme());
         store.set(THEME_KEY, isDarkTheme() ? 'dark' : 'light');
-    });
-    systemDark.addEventListener('change', (e) => {
-        if (!store.get(THEME_KEY)) applyTheme(e.matches);
     });
 
     const input = document.getElementById('colorPicker');
