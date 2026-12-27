@@ -41,7 +41,7 @@ function hexToOklch(hex) {
 function applyThemeColor(hex) {
     const root = document.documentElement.style;
     if (!/^#[0-9a-f]{6}$/i.test(hex || '')) {
-        ['--tint-h', '--tint-c', '--accent'].forEach((v) => root.removeProperty(v));
+        ['--tint-h', '--tint-c', '--accent', '--go', '--on-go'].forEach((v) => root.removeProperty(v));
         return;
     }
     const [l, c, h] = hexToOklch(hex);
@@ -49,6 +49,10 @@ function applyThemeColor(hex) {
     root.setProperty('--tint-h', hue);
     root.setProperty('--tint-c', Math.min(c * 0.18, 0.024).toFixed(4));
     root.setProperty('--accent', `oklch(${Math.min(Math.max(l, 0.4), 0.85).toFixed(3)} ${chroma} ${hue})`);
+    // The filled key: keep its face clearly light or clearly dark so the label always reads
+    const dark = l < 0.62;
+    root.setProperty('--go', `oklch(${(dark ? Math.min(Math.max(l, 0.3), 0.53) : Math.min(Math.max(l, 0.67), 0.88)).toFixed(3)} ${chroma} ${hue})`);
+    root.setProperty('--on-go', dark ? '#fff' : '#190d05');
 }
 
 const isDarkTheme = () => document.documentElement.classList.contains('dark');

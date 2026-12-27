@@ -4,7 +4,7 @@ A modern, professional personal website showcasing projects, writing, and profes
 
 ## Features
 
-- **Design**: One continuous matte aluminium surface, light lowercase type, line drawings, low keys, rare orange
+- **Design**: One continuous matte aluminium surface, light lowercase type, satin keys, one orange key
 - **Dark Mode**: Black version of the same finish, only when chosen with the switch; grey is the default on every device
 - **Color Picker**: Sets the accent and lightly tints the finish; text contrast stays fixed
 - **RSS Integration**: Automatically fetches and displays latest posts from Fantasy Futbol and Today in Menswear
@@ -29,9 +29,9 @@ lukesanabria-website/
 ├── places.html/.js     # Places map
 ├── style.css           # All styles; tokens at the top
 ├── theme-color.js      # Dark mode and color picker (loads first, both pages)
-├── script.js           # Feeds, menu, current section, skyline sun
+├── script.js           # Feeds, menu, current section
 ├── api/feed.js         # Vercel function for the newsletter feeds
-├── assets/             # Font, metal grain and patina textures
+├── assets/             # Font and metal grain texture
 ├── og-image.jpg, favicon.*, icon-*.png, apple-touch-icon.png, site.webmanifest
 ├── robots.txt, sitemap.xml
 └── .gitignore          # Git ignore rules

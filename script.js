@@ -154,50 +154,11 @@ function initHeader() {
 }
 
 // ============================================
-// SKYLINE: the sun follows New York time
-// ============================================
-
-function initSun() {
-    const svg = document.querySelector('.skyline');
-    const sun = svg.querySelector('.sun');
-    const arc = document.querySelector('.arc');
-    const format = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-    });
-
-    function place() {
-        const parts = Object.fromEntries(format.formatToParts(new Date()).map((p) => [p.type, Number(p.value)]));
-        const hours = parts.hour + parts.minute / 60;
-        // Crosses once by day and once by night, 6 to 6
-        const progress = ((hours + 18) % 12) / 12;
-
-        // Small screens crop the drawing; keep the sun inside what is visible
-        const { width, height } = svg.viewBox.baseVal;
-        const scale = Math.max(svg.clientWidth / width, svg.clientHeight / height);
-        const visible = svg.clientWidth / scale - 40;
-        const x = (width - visible) / 2 + visible * progress;
-
-        let from = 0, to = arc.getTotalLength(), point;
-        for (let i = 0; i < 12; i++) {
-            const mid = (from + to) / 2;
-            point = arc.getPointAtLength(mid);
-            if (point.x < x) from = mid; else to = mid;
-        }
-        sun.setAttribute('cx', point.x);
-        sun.setAttribute('cy', point.y);
-    }
-    place();
-    setInterval(place, 60000);
-    addEventListener('resize', place);
-}
-
-// ============================================
 // INIT
 // ============================================
 
 initMenu();
 initHeader();
-initSun();
 FEEDS.forEach(loadFeed);
 
 // Refresh expired feeds when the visitor comes back to the tab

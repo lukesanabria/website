@@ -18,14 +18,13 @@
     <script src="/theme-color.js"></script>
     <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/grain.png" as="image">
-    <link rel="preload" href="/assets/patina.webp" as="image">
     <link rel="stylesheet" href="/style.css">
 </head>
 <body class="places">
 
     <header class="top">
         <div class="wrap">
-            <a class="key" href="/">← Back to Home</a>
+            <a class="key" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4M8.5 5.5L4 10l4.5 4.5"/></svg>Back to Home</a>
             <h1>Places</h1>
             <div class="controls">
                 <label class="swatch" title="Pick site color">
@@ -39,7 +38,7 @@
     </header>
 
     <!-- Keys are added by places.js -->
-    <div id="chip-bar" class="wrap keys" role="group" aria-label="Filter places"></div>
+    <div id="chip-bar" class="wrap filters" role="group" aria-label="Filter places"></div>
 
     <!-- Fills what is left of the viewport (see .places in style.css): the key row
          wraps on narrow screens, and mobile 100vh overflows the visible area. -->
