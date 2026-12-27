@@ -55,8 +55,13 @@ function formatDate(dateString) {
 
 // Truncate text to specified length
 function truncateText(text, maxLength, skipToWord = null) {
-    // Remove HTML tags
-    let cleanText = text.replace(/<[^>]*>/g, '');
+    // Remove HTML tags. Line breaks and block-level tags separate words, so they become a space;
+    // inline tags (links, bold, spans) can sit inside a word, so they are just dropped.
+    let cleanText = text
+        .replace(/<\/?(?:br|p|div|h[1-6]|ul|ol|li|hr|blockquote|pre|figure|figcaption|table|tr|td|th|section|article)\b[^>]*>/gi, ' ')
+        .replace(/<[^>]*>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
 
     // If skipToWord is specified, try to start from after that word
     if (skipToWord) {
@@ -69,7 +74,10 @@ function truncateText(text, maxLength, skipToWord = null) {
     }
 
     if (cleanText.length <= maxLength) return cleanText;
-    return cleanText.substring(0, maxLength) + '...';
+
+    // Cut at the last space that fits so words stay whole (one extra character, in case a word ends exactly at the limit)
+    const lastSpace = cleanText.lastIndexOf(' ', maxLength);
+    return cleanText.substring(0, lastSpace > 0 ? lastSpace : maxLength) + '...';
 }
 
 // Get cached feed or null if expired
@@ -255,6 +263,9 @@ function initScrollAnimations() {
     document.querySelectorAll('.fade-in').forEach(el => {
         observer.observe(el);
     });
+
+    // Tells the check in index.html's <head> that .fade-in elements will be revealed
+    window.scrollAnimationsReady = true;
 }
 
 // ============================================
@@ -270,6 +281,8 @@ function closeMobileMenu() {
 
     mobileMenuOpen = false;
     mobileMenu.style.maxHeight = '0';
+    mobileMenu.inert = true; // keeps the hidden links out of the tab order
+    document.getElementById('mobileMenuToggle').setAttribute('aria-expanded', 'false');
     hamburgerIcon.classList.remove('hidden');
     closeIcon.classList.add('hidden');
 }
@@ -287,6 +300,8 @@ function initMobileMenu() {
 
         if (mobileMenuOpen) {
             mobileMenu.style.maxHeight = mobileMenu.scrollHeight + 'px';
+            mobileMenu.inert = false;
+            mobileMenuToggle.setAttribute('aria-expanded', 'true');
             hamburgerIcon.classList.add('hidden');
             closeIcon.classList.remove('hidden');
         } else {
